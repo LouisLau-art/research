@@ -46,7 +46,8 @@
 
 ## 仓库入口
 
-- [`docs/`](docs/)：开题定稿、开题放映材料和学校流程/模板；根目录保留原有 [论文初始工程](JI-thesis/)和参考文献库。原始学校和模板压缩包保留在根目录（Git 大文件存储）；`docs/school/` 可直接查看已解压的常用材料。
+- [`docs/`](docs/)：开题定稿、开题放映材料和学校流程/模板；根目录保留原有 [论文初始工程](JI-thesis/)。原始学校和模板压缩包保留在根目录（Git 大文件存储）；`docs/school/` 可直接查看已解压的常用材料。
+- 文献库已剥离为独立私有仓库 [`LouisLau-art/research-literature`](https://github.com/LouisLau-art/research-literature)（110 篇 PDF，303 MB）。本仓库不再存 PDF 原文，只在这里指路。
 - [`link-prediction/`](link-prediction/)：代码、三份公开数据、运行日志和[逐次实验结果](link-prediction/results/repeated/)。其中 `pre_fix_before_determinism/` 是历史备份，不是当前读数来源。
 - [`deliverables/`](deliverables/)：中期放映、讲稿、评价表和出图源文件；[`csit998/`](deliverables/csit998/) 是另一份课程作业。重建步骤见[材料索引](deliverables/README.md)。
 - 唯一维护入口是私有仓库 [`LouisLau-art/research`](https://github.com/LouisLau-art/research)。旧 `LouisLau-art/link-prediction` 留作历史，不再作为更新入口。
