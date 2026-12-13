@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.12.13)  13 DEC 2026 12:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.12.13)  13 DEC 2026 12:27
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1028,7 +1028,7 @@ File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 \PHD@crest=\box70
-<Figs/1.png, id=221, 97.3236pt x 97.3236pt>
+<Figs/1.png, id=225, 97.3236pt x 97.3236pt>
 File: Figs/1.png Graphic file (type png)
 <use Figs/1.png>
 Package pdftex.def Info: Figs/1.png  used on input line 116.
@@ -1173,7 +1173,11 @@ Chapter 1.
 
 
 
-] [2] [3]) [4]
+]
+Underfull \vbox (badness 4120) has occurred while \output is active []
+
+ [2]
+[3]) [4]
 \openout2 = `Chapter2/chapter2.aux'.
 
  (./Chapter2/chapter2.tex
@@ -1188,7 +1192,7 @@ Chapter 2.
 
  (./Chapter3/chapter3.tex
 Chapter 3.
-<Chapter3/Figs/PDF/pipeline.pdf, id=604, 470.95901pt x 189.10602pt>
+<Chapter3/Figs/PDF/pipeline.pdf, id=610, 470.95901pt x 189.10602pt>
 File: Chapter3/Figs/PDF/pipeline.pdf Graphic file (type pdf)
 <use Chapter3/Figs/PDF/pipeline.pdf>
 Package pdftex.def Info: Chapter3/Figs/PDF/pipeline.pdf  used on input line 24.
@@ -1200,7 +1204,7 @@ Package pdftex.def Info: Chapter3/Figs/PDF/pipeline.pdf  used on input line 24.
 
 
 ]
-<Chapter3/Figs/PDF/transition.pdf, id=613, 218.01402pt x 181.8787pt>
+<Chapter3/Figs/PDF/transition.pdf, id=619, 218.01402pt x 181.8787pt>
 File: Chapter3/Figs/PDF/transition.pdf Graphic file (type pdf)
 <use Chapter3/Figs/PDF/transition.pdf>
 Package pdftex.def Info: Chapter3/Figs/PDF/transition.pdf  used on input line 5
@@ -1229,7 +1233,7 @@ Underfull \vbox (badness 3861) has occurred while \output is active []
  (./Chapter5/chapter5.tex
 Chapter 5.
 (./Chapter5/tables/tab_legacy_vs_clean.tex)
-<Chapter5/Figs/PDF/fig5_1_protocol_shift.pdf, id=749, 528.775pt x 198.14403pt>
+<Chapter5/Figs/PDF/fig5_1_protocol_shift.pdf, id=755, 528.775pt x 198.14403pt>
 File: Chapter5/Figs/PDF/fig5_1_protocol_shift.pdf Graphic file (type pdf)
 <use Chapter5/Figs/PDF/fig5_1_protocol_shift.pdf>
 Package pdftex.def Info: Chapter5/Figs/PDF/fig5_1_protocol_shift.pdf  used on i
@@ -1251,47 +1255,51 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6> not available
 LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
 (Font)              Font shape `OT1/ptm/b/n' tried instead on input line 7.
 )
-<Chapter5/Figs/PDF/fig5_3_auc_b.pdf, id=774, 550.45604pt x 198.7222pt>
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [21]
+<Chapter5/Figs/PDF/fig5_3_auc_b.pdf, id=785, 550.45604pt x 198.7222pt>
 File: Chapter5/Figs/PDF/fig5_3_auc_b.pdf Graphic file (type pdf)
 <use Chapter5/Figs/PDF/fig5_3_auc_b.pdf>
 Package pdftex.def Info: Chapter5/Figs/PDF/fig5_3_auc_b.pdf  used on input line
- 66.
+ 70.
 (pdftex.def)             Requested size: 437.46112pt x 157.93184pt.
- [21] [22 <./Chapter5/Figs/PDF/fig5_3_auc_b.pdf>] (./Chapter5/tables/tab_ap.tex
-) [23]
-(./Chapter5/tables/tab_paired.tex)
-<Chapter5/Figs/PDF/fig5_2_gap_ab.pdf, id=802, 261.376pt x 167.42502pt>
+
+[22 <./Chapter5/Figs/PDF/fig5_3_auc_b.pdf>] (./Chapter5/tables/tab_ap.tex)
+[23] (./Chapter5/tables/tab_paired.tex)
+<Chapter5/Figs/PDF/fig5_2_gap_ab.pdf, id=809, 261.376pt x 167.42502pt>
 File: Chapter5/Figs/PDF/fig5_2_gap_ab.pdf Graphic file (type pdf)
 <use Chapter5/Figs/PDF/fig5_2_gap_ab.pdf>
 Package pdftex.def Info: Chapter5/Figs/PDF/fig5_2_gap_ab.pdf  used on input lin
-e 104.
+e 108.
 (pdftex.def)             Requested size: 271.22375pt x 173.73213pt.
  [24 <./Chapter5/Figs/PDF/fig5_2_gap_ab.pdf>] [25] (./Chapter5/tables/tab_rank.
-tex) (./Chapter5/tables/tab_runtime.tex)
-[26] [27]) [28]
+tex) [26]
+(./Chapter5/tables/tab_runtime.tex) [27]) [28] [29]
 \openout2 = `Chapter6/chapter6.aux'.
 
  (./Chapter6/chapter6.tex
+[30
+
+
+
+
+]
 Chapter 6.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [29
+ [31]
+[32]) [33] [34
 
 
 
-
-]
-[30]) [31] [32
-
-
-
-] (./thesis.bbl) [33
+] (./thesis.bbl) [35
 
 ]
 \openout2 = `Appendix1/appendix1.aux'.
 
- (./Appendix1/appendix1.tex [34
+ (./Appendix1/appendix1.tex [36
 
 
 ]
@@ -1312,13 +1320,13 @@ Overfull \hbox (0.26088pt too wide) in paragraph at lines 16--17
 t/m/n/12 week16_make_thesis_figures.py \T1/ptm/m/n/12 (-20) --- gen-
  []
 
-[35{/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
-(./Chapter5/tables/tab_persplit.tex) [36] [37]) [38]
+[37{/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
+(./Chapter5/tables/tab_persplit.tex) [38] [39]) [40]
 \openout2 = `Appendix2/appendix2.aux'.
 
  (./Appendix2/appendix2.tex
 Appendix B.
-[39
+[41
 
 
 
@@ -1334,7 +1342,7 @@ Package fancyhdr Warning: \headheight is too small (14.5pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-0.06796pt}.
 
-[40] [41])
+[42] [43])
 
 Package fancyhdr Warning: \headheight is too small (14.5pt): 
 (fancyhdr)                Make it at least 14.56796pt, for example:
@@ -1342,7 +1350,7 @@ Package fancyhdr Warning: \headheight is too small (14.5pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-0.06796pt}.
 
-[42] (./thesis.aux (./Declaration/declaration.aux) (./Abstract/abstract.aux)
+[44] (./thesis.aux (./Declaration/declaration.aux) (./Abstract/abstract.aux)
 (./Abstract_Chinese/abstract_Chinese.aux)
 (./Acknowledgement/acknowledgement.aux) (./Publication/publication.aux)
 (./Chapter1/chapter1.aux) (./Chapter2/chapter2.aux) (./Chapter3/chapter3.aux)
@@ -1357,13 +1365,13 @@ L3 programming layer <2026-01-19>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `thesis.out' has not changed.
-(rerunfilecheck)             Checksum: FC12FD9058E88D5C81E0552D7F9C1D2A;10634.
+(rerunfilecheck)             Checksum: A0CFA09342758D13F4CBA74AC4377488;10984.
  ) 
 Here is how much of TeX's memory you used:
- 25659 strings out of 469504
- 472966 string characters out of 5470283
- 929349 words of memory out of 5000000
- 53042 multiletter control sequences out of 15000+600000
+ 25664 strings out of 469504
+ 473032 string characters out of 5470283
+ 928431 words of memory out of 5000000
+ 53044 multiletter control sequences out of 15000+600000
  745892 words of font info for 482 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  125i,12n,121p,1098b,2580s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1432,10 +1440,10 @@ ic/gbsnu/gbsnuff.pfb></usr/share/texmf-dist/fonts/type1/public/cm-super/sftt120
 dist/fonts/type1/urw/symbol/usyr.pfb></usr/share/texmf-dist/fonts/type1/urw/tim
 es/utmb8a.pfb></usr/share/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/sha
 re/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on thesis.pdf (62 pages, 1065702 bytes).
+Output written on thesis.pdf (64 pages, 1068612 bytes).
 PDF statistics:
- 1340 PDF objects out of 1440 (max. 8388607)
- 978 compressed objects within 10 object streams
- 181 named destinations out of 1000 (max. 500000)
- 104699 words of extra memory for PDF output out of 106986 (max. 10000000)
+ 1356 PDF objects out of 1440 (max. 8388607)
+ 992 compressed objects within 10 object streams
+ 184 named destinations out of 1000 (max. 500000)
+ 104707 words of extra memory for PDF output out of 106986 (max. 10000000)
 

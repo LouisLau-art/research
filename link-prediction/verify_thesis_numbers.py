@@ -135,6 +135,24 @@ def main():
         claim(f"{ds} 最快", min(secs), lo, 0.6)
         claim(f"{ds} 最慢", max(secs), hi, 0.6)
 
+    # ---- 5.4.1 单划分脆弱性 ----
+    cs = state("citeseer")
+    seeds = sorted(cs, key=int)
+    oj = [cs[x]["methods"]["Ours Jaccard"]["B"]["auc"] for x in seeds]
+    dw = [cs[x]["methods"]["DeepWalk"]["B"]["auc"] for x in seeds]
+    claim("Citeseer 加权胜场", int(sum(a > b for a, b in zip(oj, dw))), 6, 0.001)
+    claim("Citeseer split3 加权", oj[2], 0.7134)
+    claim("Citeseer split3 DW", dw[2], 0.7032)
+    claim("Citeseer split1 加权", oj[0], 0.6847)
+    claim("Citeseer split1 DW", dw[0], 0.6911)
+    co = state("cora")
+    csd = sorted(co, key=int)
+    dw_c = [co[x]["methods"]["DeepWalk"]["B"]["auc"] for x in csd]
+    claim("Cora DW 最低", min(dw_c), 0.7764)
+    claim("Cora DW 最高", max(dw_c), 0.8214)
+    claim("Citeseer DW 最低", min(dw), 0.6811)
+    claim("Citeseer DW 最高", max(dw), 0.7059)
+
     # ---- 正文文字里确实出现这些数字 ----
     for s in ("0.6986 to 0.6988", "0.6991 to 0.6993", "+0.1014 and +0.0474",
               "46.3 and 21.7", "0.8002 against 0.8016", "0.8051 on Cora",
