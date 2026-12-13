@@ -153,10 +153,29 @@ def main():
     claim("Citeseer DW 最低", min(dw), 0.6811)
     claim("Citeseer DW 最高", max(dw), 0.7059)
 
+    # ---- Facebook 主结果（协议 A / B） ----
+    fbs = state("facebook")
+    fseeds = sorted(fbs, key=int)
+    fb_emb = {m: np.array([fbs[x]["methods"][m]["B"]["auc"] for x in fseeds]) for m in EMB}
+    fb_heur = {m: np.array([fbs[x]["heur"][m]["B"]["auc"] for x in fseeds]) for m in HEUR}
+    claim("FB 嵌入最低 B", min(v.mean() for v in fb_emb.values()), 0.9775)
+    claim("FB 嵌入最高 B", max(v.mean() for v in fb_emb.values()), 0.9787)
+    claim("FB RA B", fb_heur["RA"].mean(), 0.9779)
+    claim("FB RA A", np.mean([fbs[x]["heur"]["RA"]["A"]["auc"] for x in fseeds]), 0.9927)
+    claim("FB AA A", np.mean([fbs[x]["heur"]["AA"]["A"]["auc"] for x in fseeds]), 0.9915)
+    claim("FB 最佳嵌入 A", max(np.mean([fbs[x]["methods"][m]["A"]["auc"] for x in fseeds]) for m in EMB), 0.9881)
+    claim("FB 度积 A", np.mean([fbs[x]["heur"]["degree-product"]["A"]["auc"] for x in fseeds]), 0.8303)
+    claim("FB 度积 B", fb_heur["degree-product"].mean(), 0.5482)
+    claim("FB DW vs RA A Δ", np.mean([fbs[x]["methods"]["DeepWalk"]["A"]["auc"] - fbs[x]["heur"]["RA"]["A"]["auc"] for x in fseeds]), -0.0060, 0.0008)
+    claim("FB DW vs RA B Δ", (fb_emb["DeepWalk"] - fb_heur["RA"]).mean(), -0.0003, 0.0006)
+    claim("FB OJ vs DW B Δ", (fb_emb["Ours Jaccard"] - fb_emb["DeepWalk"]).mean(), 0.0011, 0.0006)
+    t, pv = ttest_rel(fb_emb["DeepWalk"], fb_heur["RA"])
+    claim("FB DW vs RA p", pv, 0.30, 0.03)
+
     # ---- 正文文字里确实出现这些数字 ----
     for s in ("0.6986 to 0.6988", "0.6991 to 0.6993", "+0.1014 and +0.0474",
               "46.3 and 21.7", "0.8002 against 0.8016", "0.8051 on Cora",
-              "2.2 per cent", "389.6", "17{,}646"):
+              "2.2 per cent", "389.6", "17{,}646", "0.9927", "0.9779", "0.8303"):
         claim_text("正文数字", body, s)
 
     # ---- 汇总 ----

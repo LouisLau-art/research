@@ -1,0 +1,25 @@
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrr}
+\toprule
+Parameter & Value & Cora & Citeseer \\
+\midrule
+Sharpening exponent $\gamma$ & 0.5 & 0.8017{\scriptsize$\pm$0.0122} & 0.6973{\scriptsize$\pm$0.0077} \\
+ & 1.0 & 0.8002{\scriptsize$\pm$0.0109} & 0.6962{\scriptsize$\pm$0.0090} \\
+ & 2.0 & 0.7983{\scriptsize$\pm$0.0133} & 0.6930{\scriptsize$\pm$0.0092} \\
+ & 4.0 & 0.7950{\scriptsize$\pm$0.0140} & 0.6903{\scriptsize$\pm$0.0100} \\
+\midrule
+Smoothing term $\beta$ & 0.05 & 0.7998{\scriptsize$\pm$0.0135} & -- \\
+ & 0.2 & 0.8002{\scriptsize$\pm$0.0109} & -- \\
+ & 1.0 & 0.8022{\scriptsize$\pm$0.0134} & -- \\
+ & 5.0 & 0.8031{\scriptsize$\pm$0.0137} & -- \\
+\midrule
+Embedding dimension $d$ & 32 & 0.8029{\scriptsize$\pm$0.0131} & -- \\
+ & 64 & 0.8002{\scriptsize$\pm$0.0109} & -- \\
+ & 128 & 0.7987{\scriptsize$\pm$0.0116} & -- \\
+\midrule
+Walk length $l$ & 20 & 0.8003{\scriptsize$\pm$0.0155} & -- \\
+ & 40 & 0.8002{\scriptsize$\pm$0.0109} & -- \\
+ & 80 & 0.8012{\scriptsize$\pm$0.0130} & -- \\
+\bottomrule
+\end{tabular}%
+}

@@ -248,6 +248,7 @@ def main():
 
     legacy_vs_clean(states)
     per_split_table(states)
+    hyperparam_table()
 
     # ---------- console summary ----------
     for key, label in DATASETS:
@@ -261,6 +262,42 @@ def main():
         for m in HEUR_ORDER:
             b = heur_series(st, m, "B", "auc")
             print(f"  {m:24s} B {b.mean():.4f}±{b.std(ddof=1):.4f}")
+
+
+def hyperparam_table():
+    """超参数敏感性表（干净协议）。数据源 results/clean/hyper_<ds>_<axis>.json。"""
+    axes = [("gamma", "Sharpening exponent $\\gamma$", [0.5, 1.0, 2.0, 4.0]),
+            ("beta", "Smoothing term $\\beta$", [0.05, 0.2, 1.0, 5.0]),
+            ("dims", "Embedding dimension $d$", [32, 64, 128]),
+            ("walk_len", "Walk length $l$", [20, 40, 80])]
+    datasets = [k for k, _ in DATASETS
+                if os.path.exists(os.path.join("results", "clean", f"hyper_{k}_gamma.json"))]
+    if not datasets:
+        print("  没有超参数结果，跳过")
+        return
+    lines = [r"\begin{tabular}{ll" + "r" * len(datasets) + "}", r"\toprule",
+             "Parameter & Value" + "".join(f" & {dict(DATASETS)[d]}" for d in datasets) + r" \\",
+             r"\midrule"]
+    for axis, label, values in axes:
+        first = True
+        for v in values:
+            row = (label if first else "") + f" & {v}"
+            first = False
+            for d in datasets:
+                path = os.path.join("results", "clean", f"hyper_{d}_{axis}.json")
+                if not os.path.exists(path):
+                    row += " & --"
+                    continue
+                runs = json.load(open(path))["runs"].get(f"{axis}={v}")
+                if not runs:
+                    row += " & --"
+                    continue
+                arr = np.array(runs)
+                row += f" & {arr.mean():.4f}{{\\scriptsize$\\pm${arr.std(ddof=1):.4f}}}"
+            lines.append(row + r" \\")
+        lines.append(r"\midrule")
+    lines = lines[:-1] + [r"\bottomrule", r"\end{tabular}"]
+    write_table("tab_hyper.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
 
 
 if __name__ == "__main__":

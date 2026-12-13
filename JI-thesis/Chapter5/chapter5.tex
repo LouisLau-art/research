@@ -74,6 +74,8 @@ Table~\ref{tab:auc} is the main result. It reports AUC for seven embedding metho
 
 Figure~\ref{fig:auc-bars} shows the same numbers as Table~\ref{tab:auc} for Protocol B, with the split-to-split variation attached to each bar.
 
+The result differs sharply between the sparse citation graphs and the dense friendship graph, and the difference is the most consequential finding in this chapter.
+
 Under Protocol B, every embedding method outperforms every local heuristic on both citation graphs, and the margin is large. On Cora the weakest embedding method reaches 0.7953 and the strongest heuristic 0.6997; on Citeseer the corresponding values are 0.6916 and 0.6499. The paired tests in Table~\ref{tab:paired} put these gaps at +0.1014 and +0.0474 in AUC, with $t$ statistics of 46.3 and 21.7 and ten wins out of ten splits. This is not a marginal effect and it is not sensitive to the choice of embedding method: all seven methods clear all five heuristics.
 
 The two protocols disagree about the size of that margin, and they disagree in a way that depends on the graph. Under Protocol A the same comparison on Cora yields 0.7967 for DeepWalk against 0.6988 for CN, a gap of 0.098; under Protocol B it is 0.8016 against 0.6988, a gap of 0.103. The correction slightly widens the margin on Cora because degree matching makes the negative class harder for the heuristics, which rely on raw overlap, than for the embeddings, which have been trained to separate the two classes. The absolute levels move in the same direction as the heuristics in Table~\ref{tab:legacy-vs-clean}, but the ranking of methods does not change on either citation graph.
@@ -87,6 +89,12 @@ Average precision in Table~\ref{tab:ap} tells the same story from the top of the
 \footnotesize
 \input{Chapter5/tables/tab_ap}
 \end{table}
+
+On Facebook the same comparison collapses. Under Protocol B the seven embedding methods range from 0.9775 to 0.9787, and the resource allocation heuristic reaches 0.9779, which sits inside that range. The paired test puts the difference between DeepWalk and RA at $-0.0003$ ($p = 0.30$, three wins out of ten), and the difference between the best embedding method and RA at $+0.0008$ ($p = 0.002$, ten wins out of ten)---a statistically detectable difference of less than one thousandth of an AUC point, against a standard deviation of about 0.001 across splits.
+
+Under Protocol A the ordering reverses. Resource allocation reaches 0.9927 and Adamic--Adar 0.9915, while the best embedding method reaches 0.9881; DeepWalk loses to RA by 0.0060 with zero wins out of ten splits. The heuristic that uses only the two-hop neighbourhood, with no training at all, is the better ranker on this graph under this protocol.
+
+The two protocols disagree because they change what the negative class looks like. Under Protocol A the negatives have a much lower degree profile than the positives, and RA, which penalises high-degree common neighbours, exploits that difference directly. Degree product alone reaches 0.8303 under Protocol A and 0.5482 under Protocol B, which measures how much of Protocol A's signal is available from degree. Once the negatives are degree-matched, that channel closes and the four overlap scorers fall into the 0.966 to 0.978 band, where they overlap with the embedding methods.
 
 Average precision separates the two families far more sharply than AUC does, because it weights the top of the ranking. On Cora the best heuristic reaches 0.7007 and the weakest embedding method 0.8612; on Citeseer the same comparison is 0.6515 against 0.7903. The ordering of methods within each family, however, is not reproduced: AUC ranks Node2Vec DFS first on Cora (0.8058) and AP also ranks it first (0.8683), but the two metrics disagree on the heuristics, where AA and RA reach the highest AP (0.7007) while the same two scorers are only marginally ahead of CN in AUC. The interpretation is that overlap-based scorers rank a moderate number of positives very high and then flatten out, which AP rewards and AUC does not.
 
@@ -106,13 +114,15 @@ Table~\ref{tab:paired} reports paired comparisons on the same splits. Each row i
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\linewidth]{Chapter5/Figs/PDF/fig5_2_gap_ab}
-\caption{Best embedding method minus best local heuristic, in AUC, under the two candidate protocols. A bar near zero means the two families are indistinguishable on that graph under that protocol.}
+\caption{Best embedding method minus best local heuristic, in AUC, under the two candidate protocols. A bar near zero means the two families are indistinguishable; a negative bar means the best heuristic outranks every embedding method.}
 \label{fig:gap-ab}
 \end{figure}
 
-Figure~\ref{fig:gap-ab} summarises the comparison between the two families. The distance between the two families is large on both citation graphs and small on the friendship graph, and it barely moves between the two candidate protocols on the citation graphs.
+Figure~\ref{fig:gap-ab} summarises the comparison between the two families as a single difference per graph and protocol. On the two citation graphs the bar is large and positive under both protocols. On the friendship graph it is near zero under Protocol B and negative under Protocol A, which is the reversal discussed below.
 
 The answer to the question posed in the title of this section is negative. On Cora, Jaccard-weighted walking scores 0.8002 against 0.8016 for unweighted DeepWalk, a difference of $-0.0013$ with $p = 0.21$ and five wins out of ten splits; resource-allocation weighting gives 0.8007, a difference of $-0.0009$ with $p = 0.42$. On Citeseer the weighted variants are marginally ahead, by $+0.0022$ ($p = 0.26$) and $+0.0010$ ($p = 0.54$) respectively. None of these differences is distinguishable from zero at the split level, and their signs are not consistent across the two graphs.
+
+On Facebook the picture changes: Jaccard weighting reaches 0.9787 against 0.9776 for DeepWalk, a difference of $+0.0011$ with ten wins out of ten splits. The paired test is significant, but the effect is smaller than the split-to-split standard deviation of either method (0.0009 and 0.0010), and it is smaller than the gap between the RA heuristic and DeepWalk on the same graph. A gain of one thousandth of an AUC point that does not survive a change of candidate protocol is not a basis for preferring one method over another, and it is reported here for completeness rather than as support for the proposed method.
 
 The three similarity functions behave almost identically. On Cora the spread between Jaccard, Adamic--Adar and resource allocation weighting is 0.0016 in AUC, well inside the 0.011 to 0.014 standard deviation of each method across splits. This is consistent with the matrix-factorisation view of random-walk embeddings: if the walks produce co-occurrence statistics that factorise a similar matrix, then reweighting the steps by a monotone function of neighbourhood overlap changes the sampled matrix only slightly, and the embeddings inherit that insensitivity.
 
@@ -174,7 +184,9 @@ Taken together, the results place the proposed method and the baselines in three
 
 Against unweighted DeepWalk, the similarity-weighted walk is a tie. The differences are within one standard deviation of the split-to-split variation on both citation graphs, the paired tests do not reject equality, and the sign of the difference is not the same on the two graphs. The single variant that does show a consistent gain, the combination with the Node2Vec bias, owes its advantage to the direction bias rather than to the similarity weight, as the unweighted Node2Vec baseline reaches the same level.
 
-Against local heuristics, every embedding method wins by a wide margin, and that conclusion is robust to the protocol, the graph and the metric. The margin is 0.10 in AUC on Cora and 0.05 on Citeseer, with ten wins out of ten splits and $p < 0.001$. This is the one comparison in the chapter that no reasonable variation of the setup reverses.
+Against local heuristics, the result depends on the graph. On the two citation graphs every embedding method wins by a wide margin---0.10 in AUC on Cora and 0.05 on Citeseer, ten wins out of ten splits, $p < 0.001$---and no variation of the setup examined here reverses that. On the friendship graph the margin disappears: the overlap heuristics reach the same level as the embeddings under degree-matched candidates, and exceed them under uniform candidates.
+
+This is the sharpest result in the thesis, and it cuts against the premise stated in Chapter~\ref{ch:introduction}. The premise was that local heuristics are limited because they see only one or two hops. On a graph where the neighbourhood is dense enough---average degree 43.7 and clustering 0.61, against 3.9 and 0.24 on Cora---two hops are apparently sufficient, and a linear combination of overlap counts carries as much information about link formation as a 64-dimensional embedding trained on 400,000 walks. The limitation of heuristics is therefore a property of sparse graphs, not of heuristics.
 
 Against each other, the seven embedding methods are interchangeable for practical purposes. Their AUC values span 0.010 on Cora and 0.007 on Citeseer, which is smaller than the spread of a single method across splits. The choice among DeepWalk, Node2Vec and the weighted variants therefore cannot be justified on accuracy grounds at these settings; it would have to be justified on cost, and the weighted variants are the more expensive of the three families.
 
