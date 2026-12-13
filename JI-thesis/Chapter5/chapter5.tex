@@ -157,7 +157,13 @@ The comparison that matters is between a weighted walk and its unweighted counte
 \section{Discussion and Threats to Validity}
 \label{sec:res-discussion}
 
-% FILL: 综合结论——本文方法相对 DeepWalk 的位置，以及相对启发式的位置
+Taken together, the results place the proposed method and the baselines in three distinct relations.
+
+Against unweighted DeepWalk, the similarity-weighted walk is a tie. The differences are within one standard deviation of the split-to-split variation on both citation graphs, the paired tests do not reject equality, and the sign of the difference is not the same on the two graphs. The single variant that does show a consistent gain, the combination with the Node2Vec bias, owes its advantage to the direction bias rather than to the similarity weight, as the unweighted Node2Vec baseline reaches the same level.
+
+Against local heuristics, every embedding method wins by a wide margin, and that conclusion is robust to the protocol, the graph and the metric. The margin is 0.10 in AUC on Cora and 0.05 on Citeseer, with ten wins out of ten splits and $p < 0.001$. This is the one comparison in the chapter that no reasonable variation of the setup reverses.
+
+Against each other, the seven embedding methods are interchangeable for practical purposes. Their AUC values span 0.010 on Cora and 0.007 on Citeseer, which is smaller than the spread of a single method across splits. The choice among DeepWalk, Node2Vec and the weighted variants therefore cannot be justified on accuracy grounds at these settings; it would have to be justified on cost, and the weighted variants are the more expensive of the three families.
 
 Three threats to the validity of these results are stated explicitly.
 

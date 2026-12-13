@@ -100,6 +100,28 @@ def legacy_vs_clean(states):
     write_table("tab_legacy_vs_clean.tex", "\n".join(lines) + "\n")
 
 
+def per_split_table(states):
+    """附录 A：逐划分 AUC（协议 B），便于读者自行复算均值与标准差。"""
+    methods = EMB_ORDER
+    header = "Split & " + " & ".join(m.replace("Jaccard+Node2Vec", "J+ N2V")
+                                     .replace("Node2Vec", "N2V") for m in methods)
+    lines = [r"\begin{tabular}{l" + "r" * len(methods) + "}", r"\toprule", header + r" \\", r"\midrule"]
+    for key, label in DATASETS:
+        if key not in states:
+            continue
+        seeds = states[key]["seeds"]
+        lines.append(r"\multicolumn{%d}{l}{\emph{%s}} \\" % (1 + len(methods), label))
+        for seed in sorted(seeds, key=int):
+            rec = seeds[seed]
+            row = str(seed)
+            for m in methods:
+                row += f" & {rec['methods'][m]['B']['auc']:.4f}"
+            lines.append(row + r" \\")
+        lines.append(r"\midrule")
+    lines = lines[:-1] + [r"\bottomrule", r"\end{tabular}"]
+    write_table("tab_persplit.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-seeds", type=int, default=10)
@@ -225,6 +247,7 @@ def main():
     write_table("tab_runtime.tex", "\n".join(lines) + "\n")
 
     legacy_vs_clean(states)
+    per_split_table(states)
 
     # ---------- console summary ----------
     for key, label in DATASETS:

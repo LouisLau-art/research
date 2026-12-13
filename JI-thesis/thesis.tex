@@ -156,7 +156,9 @@
 
 % ********************************** Back Matter *******************************
 % Backmatter should be commented out, if you are using appendices after References
-\backmatter
+% 本文在参考文献之后还有附录，所以这里必须注释掉；否则 book 类会关闭章节编号，
+% 附录的章节号会变成空的（渲染成 ".1"）。
+%\backmatter
 
 % ********************************** Bibliography ******************************
 \begin{spacing}{0.9}
@@ -184,12 +186,12 @@
 
 % ********************************** Appendices ********************************
 
-\begin{appendices} % Using appendices environment for more functunality
+% 用 LaTeX 自带的 \appendix 而不是 appendix 宏包的 appendices 环境：
+% 后者在本模板里没有把 \thechapter 切到字母编号，章节号会渲染成 ".1"。
+\appendix
 
 \include{Appendix1/appendix1}
 \include{Appendix2/appendix2}
-
-\end{appendices}
 
 % *************************************** Index ********************************
 %\printthesisindex % If index is present
