@@ -1,0 +1,21 @@
+\begin{tabular}{lrr}
+\toprule
+Method & Cora & Citeseer \\
+\midrule
+\multicolumn{3}{l}{\emph{Local heuristics (Protocol B)}} \\
+degree product & 0.5284{\scriptsize$\pm$0.0051} & 0.5158{\scriptsize$\pm$0.0024} \\
+CN & 0.6923{\scriptsize$\pm$0.0108} & 0.6446{\scriptsize$\pm$0.0068} \\
+Jaccard & 0.6964{\scriptsize$\pm$0.0095} & 0.6523{\scriptsize$\pm$0.0080} \\
+AA & 0.6970{\scriptsize$\pm$0.0105} & 0.6492{\scriptsize$\pm$0.0073} \\
+RA & 0.6969{\scriptsize$\pm$0.0108} & 0.6499{\scriptsize$\pm$0.0079} \\
+\midrule
+\multicolumn{3}{l}{\emph{Embedding methods (Protocol B)}} \\
+DeepWalk & 0.8662{\scriptsize$\pm$0.0116} & 0.7960{\scriptsize$\pm$0.0067} \\
+Node2Vec BFS & 0.8615{\scriptsize$\pm$0.0127} & 0.7935{\scriptsize$\pm$0.0091} \\
+Node2Vec DFS & 0.8690{\scriptsize$\pm$0.0109} & 0.7979{\scriptsize$\pm$0.0095} \\
+Ours Jaccard & 0.8654{\scriptsize$\pm$0.0110} & 0.7958{\scriptsize$\pm$0.0109} \\
+Ours RA & 0.8665{\scriptsize$\pm$0.0133} & 0.7966{\scriptsize$\pm$0.0101} \\
+Ours AA & 0.8672{\scriptsize$\pm$0.0117} & 0.7936{\scriptsize$\pm$0.0094} \\
+Ours Jaccard + Node2Vec & 0.8694{\scriptsize$\pm$0.0118} & 0.7971{\scriptsize$\pm$0.0103} \\
+\bottomrule
+\end{tabular}

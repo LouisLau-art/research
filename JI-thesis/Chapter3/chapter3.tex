@@ -1,4 +1,5 @@
 \chapter{Methodology and Framework}
+\label{ch:method}
 
 % **************************** Define Graphics Path **************************
 \ifpdf
@@ -14,7 +15,7 @@ The proposed methodology is designed to bridge local neighborhood similarity and
 The pipeline consists of three sequential stages:
 \begin{enumerate}
     \item \textbf{Transition Matrix Construction}: Computing the Jaccard similarity between all directly connected neighbor nodes and mapping them to a row-normalized transitional probability matrix.
-    \item \textbf{Biased Random Walk & Embedding}: Running a parameterized similarity-biased random walk and passing the walks through a Skip-gram model to generate 128-dimensional dense vector embeddings.
+    \item \textbf{Biased Random Walk \& Embedding}: Running a parameterized similarity-biased random walk and passing the walks through a Skip-gram model to generate 64-dimensional dense vector embeddings.
     \item \textbf{Link Classification}: Extracting Hadamard products of embedding vectors for candidate node pairs and training a Logistic Regression classifier to execute predictions.
 \end{enumerate}
 
@@ -29,7 +30,9 @@ To incorporate this structural similarity into random walk paths, we redefine th
 \begin{equation}
     P'(v_j | v_i) = \frac{\text{Jaccard}(v_i, v_j) + \beta}{\sum_{k \in N(v_i)} [ \text{Jaccard}(v_i, v_k) + \beta ]}
 \end{equation}
-where $\beta > 0$ is a structural smoothing parameter.
+where $\beta > 0$ is a structural smoothing parameter and $\gamma$ is a sharpening
+exponent. The version evaluated in this thesis uses $\gamma = 1$ unless stated
+otherwise; a larger $\gamma$ concentrates the walk on the most similar neighbour.
 
 The smoothing parameter $\beta$ is a critical factor:
 \begin{itemize}
@@ -39,21 +42,27 @@ The smoothing parameter $\beta$ is a critical factor:
 
 By adjusting $\beta$ in a range (e.g., $[0.1, 10]$), the model can balance local clustering exploitation and global structural exploration.
 
-\section{Link Prediction Evaluation Framework}
+The weighting is applied to three similarity functions: the Jaccard coefficient, the Adamic--Adar index and the resource allocation index. A further variant multiplies the weight by the Node2Vec return parameter and in-out parameter, so that the walk is biased both by neighbourhood overlap and by the direction in which it arrived at the current node.
 
-To validate the model's prediction accuracy, we execute a standardized link prediction task. Given the graph $G=(V, E)$, the set of all possible node pairs is partitioned into positive samples (existing edges $E$) and negative samples (pairs with no connection $V \times V \setminus E$). 
+\section{Link Prediction Formulation}
 
-The experimental verification pipeline is structured as follows:
-\begin{enumerate}
-    \item \textbf{Data Splitting}: We randomly hide $20\%$ of existing edges to form the positive test set $E_{test\_pos}$. The remaining $80\%$ of edges form the training graph $G_{train}$.
-    \item \textbf{Negative Sampling}: We randomly sample an equivalent number of unconnected node pairs from the training graph and test graph to serve as negative training and test samples ($E_{train\_neg}$ and $E_{test\_neg}$).
-    \item \textbf{Embedding & Feature Representation}: Node embeddings are trained on $G_{train}$. For any edge $e = (u, v)$, its link representation $\mathbf{z}_{uv}$ is computed using the Hadamard product of node vectors $\mathbf{x}_u$ and $\mathbf{x}_v$:
-    \begin{equation}
-        \mathbf{z}_{uv} = \mathbf{x}_u \odot \mathbf{x}_v
-    \end{equation}
-    \item \textbf{Classification}: A Logistic Regression model is trained on $\mathbf{z}_{uv}$ for positive and negative training edges, and evaluated on $E_{test\_pos}$ and $E_{test\_neg}$.
-    \item \textbf{Performance Evaluation}: The prediction performance is measured using Area Under the ROC Curve (AUC-ROC) and Average Precision (AP).
-\end{enumerate}
+The evaluation in this thesis is a binary link classification task. Given the
+observed graph, a subset of edges is held out as the positive test set, and a
+candidate set of node pairs that are not edges of the graph forms the negative
+test set. Each candidate pair $(u,v)$ is represented by the Hadamard product of
+its endpoint vectors \cite{perozzi2014deepwalk}:
+\begin{equation}
+    \mathbf{z}_{uv} = \mathbf{x}_u \odot \mathbf{x}_v
+\end{equation}
+A logistic regression classifier is fitted on the training positives and
+training negatives and applied to each test pair.
+
+Three details determine whether the resulting score measures link prediction
+ability or an artefact of the sampling procedure, and all three are specified in
+Chapter~\ref{ch:design}: how the held-out edges are chosen, how the candidate
+negatives are drawn, and whether any held-out edge or any training negative can
+enter the test negatives. The earlier pilot study did not control the third
+condition, and Section~\ref{sec:isolation} quantifies the resulting inflation.
 
 \section{Standard Benchmarks and Configuration}
 
@@ -62,4 +71,8 @@ The performance of our proposed method will be compared against several classic 
     \item \textbf{Local Heuristic Methods}: Jaccard Coefficient, Adamic-Adar Index, and Common Neighbors.
     \item \textbf{Graph Representation Learning}: Original DeepWalk (uniform random walks) and Node2Vec (hyperparameter biased walks).
 \end{enumerate}
-Experiments will be carried out on three standard real-world social graphs: Cora, Citeseer, and Facebook Social circles. Each configuration will be repeated 10 times to report average values.
+Experiments are carried out on three standard graphs---Cora, Citeseer and the
+Facebook friendship network. Each configuration is repeated on ten independent
+splits. The datasets, the corrected negative sampling protocol, the metrics and
+the implementation settings are specified in Chapter~\ref{ch:design}, and the
+results are reported in Chapter~\ref{ch:results}.

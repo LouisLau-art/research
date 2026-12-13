@@ -1,0 +1,58 @@
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+% **************************** Define Graphics Path **************************
+\ifpdf
+    \graphicspath{{Chapter6/Figs/Raster/}{Chapter6/Figs/PDF/}{Chapter6/Figs/}}
+\else
+    \graphicspath{{Chapter6/Figs/Vector/}{Chapter6/Figs/}}
+\fi
+
+\section{Summary}
+
+This thesis set out to test whether embedding local structural similarity into the random walk of a network representation learning method improves link prediction. The work reported here answers that question for three benchmark graphs, and in doing so it turned up a second question that proved to matter more.
+
+The first part of the thesis specified a parameterised transition probability. Each step of a walk is weighted by the structural similarity of the candidate neighbour, a smoothing term $\beta$ interpolates between a uniform walk and a similarity-driven walk, and an exponent $\gamma$ controls how sharply the walk concentrates on the most similar neighbour. The weighting was applied to three similarity functions, and one variant combined it with the Node2Vec parameters, so that the walk responds both to neighbourhood overlap and to search direction. The method was implemented as a drop-in replacement for the walk generator, with the embedding dimension, walk length, walk count, window size and classifier held fixed across all compared methods.
+
+The second part examined the protocol used to measure such a method. Negative candidates were found to be drawn from the training graph, which cannot exclude held-out edges; those edges entered the negative class. On the friendship graph this contaminated 2.2 per cent of the test negatives of a split. The same protocol reused negative pairs across training and testing. A corrected protocol was defined, implemented and audited, with an assertion in the code that fails an experiment if any isolated positive or any shared negative is found. All results in this thesis are reported under that protocol.
+
+\section{Answers to the Research Questions}
+
+\textbf{Does structural weighting improve the walk?} No, not measurably. On all three graphs the weighted walks and unweighted DeepWalk fall within one another's split-to-split variation, and the paired tests do not support a consistent advantage. The three similarity functions behave similarly, which suggests that the overlap signal they encode is largely absorbed by skip-gram training on the unweighted walk, and that the remaining differences are not decisive at this scale.
+
+\textbf{Do representation learning methods beat local heuristics?} Yes, but the margin is graph-dependent. On the two sparse citation graphs the margin is large and consistent across splits. On the dense friendship graph the margin shrinks to a level comparable to the variation between splits, once the candidate set is corrected. The earlier, protocol-affected measurements reported a wider gap on that graph, and Section~\ref{sec:res-protocol} shows where that difference comes from.
+
+\textbf{How much does the sampling protocol change the conclusion?} Enough to change the interpretation. Correcting the candidate set moves the heuristic scores by a fraction of a point on the sparse graphs and by more than a point on the dense graph, while it also removes a channel through which learned methods could see test negatives during training. Any comparison that does not control these two channels measures a mixture of model quality and sampling design.
+
+\section{Contributions}
+
+\begin{enumerate}
+    \item A parameterised similarity-weighted random walk that generalises uniform DeepWalk and can overlay the Node2Vec bias, together with an implementation whose transition probabilities are cached per edge.
+    \item A corrected candidate-sampling protocol with an automated isolation audit, which makes the negative class free of held-out positives and keeps training and test negatives disjoint. The protocol is reusable and is not specific to the method proposed here.
+    \item A quantified account, on three graphs, of how the candidate set changes the measured differences between methods, including the case where the change is larger than the difference it was meant to resolve.
+    \item A negative result with its reasoning: structural weighting does not improve link prediction at this scale, and the reason is not that the weighting is wrong but that the unweighted walk already captures the same signal.
+\end{enumerate}
+
+\section{Limitations}
+
+Four limitations bound these conclusions.
+
+\textbf{Scale and graph type.} Two of the three graphs are citation networks with average degree below four. Only one graph is a social network in the literal sense. Conclusions about the relative merit of structural weighting on large, dense or heterogeneous social graphs are not supported by this evidence.
+
+\textbf{Single method family.} The weighted walk was compared against DeepWalk and Node2Vec. Graph neural network approaches to link prediction, which use node features and multi-hop aggregation, are outside the scope of this comparison and may well behave differently with respect to structural bias.
+
+\textbf{Fixed hyperparameters.} Embedding dimension, walk length and the smoothing term were held fixed across graphs in order to keep the comparison fair. A per-graph search could change the ranking, and the thesis therefore reports the fixed-settings result rather than the best achievable result.
+
+\textbf{Non-temporal evaluation.} The graphs are static snapshots. Link prediction in practice is often a temporal problem, in which the task is to predict edges that appear after the observation window. Static splits do not measure that ability.
+
+\section{Future Work}
+
+Four directions follow directly from the limitations.
+
+\textbf{Larger and more social graphs.} Repeating the comparison on graphs with tens of thousands of nodes and with community structure that is not induced by citation behaviour would test whether the negative result is a property of the method or of the sparse regime.
+
+\textbf{Learned structural priors.} Rather than weighting each step by a hand-specified similarity, the transition could be learned jointly with the embedding, for instance as an attention over neighbours. This keeps the idea of a structure-aware walk while removing the choice of similarity function.
+
+\textbf{Temporal link prediction.} Splitting the graph by time rather than at random, and predicting edges that appear after the observation window, would align the evaluation with the application that motivates link prediction in social networks.
+
+\textbf{Protocol standardisation.} The isolation audit developed here is a small piece of infrastructure that could be adopted by benchmark suites. Its value is that it turns a silent bias into a failing assertion, and that it is cheap: the audit runs in seconds and requires no retraining.

@@ -12,3 +12,17 @@ Thumbs.db
 # 与仓库根目录的 Git LFS 原始压缩包逐字节相同；这里仅保留本地下载缓存。
 /docs/school.zip
 /docs/school/JI-thesis-template-2025.zip
+
+# LaTeX 构建中间产物（论文工程只保留源文件与最终 PDF）
+*.aux
+*.bbl
+*.blg
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.toc
+*.out
+*.synctex.gz
+link-prediction/logs/*.log

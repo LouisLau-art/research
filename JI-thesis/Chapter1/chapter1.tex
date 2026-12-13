@@ -21,7 +21,7 @@ Link prediction serves as a foundational task with a wide range of real-world ap
 Despite the proliferation of research on link prediction, two main paradigms exist with distinct trade-offs:
 \begin{itemize}
     \item \textbf{Traditional Heuristic Methods}: Algorithms like Jaccard Coefficient~\citep{liben2007link}, Adamic-Adar Index~\citep{adamic2003friends}, and Resource Allocation compute proximity based on shared local neighborhoods. While highly interpretable and computationally inexpensive, they only capture extremely localized (first- or second-order) topological details, leading to poor generalization on sparse networks.
-    \item \textbf{Network Representation Learning (NRL) Methods}: Algorithms like DeepWalk~\citep{perozzi2014deepwalk} and Node2Vec~\citep{grover2016node2vec} learn low-dimensional dense node embeddings by executing random walks and optimizing skip-gram models. However, they typically adopt a uniform random walk probability, which ignores the structural亲密性 (closeness) differences between neighbors.
+    \item \textbf{Network Representation Learning (NRL) Methods}: Algorithms like DeepWalk~\citep{perozzi2014deepwalk} and Node2Vec~\citep{grover2016node2vec} learn low-dimensional dense node embeddings by executing random walks and optimizing skip-gram models. However, they typically adopt a uniform random walk probability, which ignores the difference in structural closeness between neighbours.
 \end{itemize}
 
 The core research problem addressed in this study is the lack of smooth, interpretable integration between local heuristic similarity and high-order network representation learning. To solve this, this study aims to answer how to utilize local Jaccard similarity to guide random walk exploration in DeepWalk, balancing local structure preservation and global graph topology.
@@ -47,8 +47,9 @@ The primary objective of this thesis is to propose a Jaccard-weighted random wal
 
 The rest of the thesis is organized as follows:
 \begin{itemize}
-    \item \textbf{Chapter 2} presents a comprehensive literature review of heuristic similarity measures, random-walk-based graph representation learning, and modern GNN-based link prediction.
-    \item \textbf{Chapter 3} details the proposed methodology, including the mathematical formulation of Jaccard-weighted random walks, feature extraction, and prediction classification.
-    \item \textbf{Chapter 4} details the experimental configurations, dataset profiles, and comparative evaluation results.
-    \item \textbf{Chapter 5} concludes the thesis and outlines future research directions.
+    \item \textbf{Chapter 2} reviews heuristic similarity measures, random-walk-based graph representation learning, and the evaluation practice that the comparison in this thesis relies on.
+    \item \textbf{Chapter 3} presents the proposed methodology: the similarity-weighted transition probability, the smoothing and sharpening terms, the similarity functions used as weights, and the link classification formulation.
+    \item \textbf{Chapter 4} specifies the experimental design and the evaluation protocol, including the datasets, the two candidate-sampling protocols, the isolation audit, the metrics, the hyperparameters and the reproducibility settings.
+    \item \textbf{Chapter 5} reports the results on the three graphs, examines what the corrected protocol changes, and discusses the threats to validity.
+    \item \textbf{Chapter 6} concludes the thesis, states the limitations of the evidence and outlines future research directions.
 \end{itemize}

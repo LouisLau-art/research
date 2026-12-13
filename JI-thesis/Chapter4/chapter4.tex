@@ -1,0 +1,166 @@
+\chapter{Experimental Design and Evaluation Protocol}
+\label{ch:design}
+
+% **************************** Define Graphics Path **************************
+\ifpdf
+    \graphicspath{{Chapter4/Figs/Raster/}{Chapter4/Figs/PDF/}{Chapter4/Figs/}}
+\else
+    \graphicspath{{Chapter4/Figs/Vector/}{Chapter4/Figs/}}
+\fi
+
+\section{Overview}
+
+This chapter specifies how the proposed similarity-weighted random walk is evaluated, and it defines the protocol used for every number reported in Chapter~\ref{ch:results}. Three design decisions justify the level of detail given here.
+
+First, link prediction results depend heavily on how candidate non-edges are drawn. A protocol that draws candidates from the training graph cannot see the held-out edges, so a fraction of those candidates are in fact real links. Section~\ref{sec:negatives} quantifies this effect and defines the corrected protocol.
+
+Second, the method proposed here is a change inside the walk generator, not a change of classifier. The comparison therefore holds the classifier, the edge representation and the splits fixed, and varies only the walk that produces the embeddings.
+
+Third, the effect sizes reported in the earlier pilot study were smaller than the variation caused by re-splitting the graph. All results are consequently reported over ten independent splits with per-split dispersion, and paired tests are used when two methods are compared on the same splits.
+
+\section{Datasets}
+\label{sec:datasets}
+
+Three publicly available graphs are used. Table~\ref{tab:datasets} reports the statistics that matter for the later discussion: size, density, clustering and degree assortativity.
+
+\begin{table}[htbp]
+\centering
+\caption{Statistics of the evaluation graphs after removing self-loops and isolated nodes.}
+\label{tab:datasets}
+\begin{tabular}{lrrrrrr}
+\toprule
+Graph & Nodes & Edges & Avg.\ degree & Density & Clustering & Assortativity \\
+\midrule
+Cora     & 2{,}708 & 5{,}278 & 3.90  & 0.001440 & 0.2407 & $-0.0659$ \\
+Citeseer & 3{,}264 & 4{,}536 & 2.78  & 0.000852 & 0.1447 & $0.0481$ \\
+Facebook & 4{,}039 & 88{,}234 & 43.69 & 0.010820 & 0.6055 & $0.0636$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Cora} and \textbf{Citeseer} are co-citation graphs of scientific papers. A node is a paper, and an edge indicates that one paper cites the other. The citation direction is discarded, and the resulting graph is undirected and unweighted. Citeseer contains 124 self-loops in its published form; these are removed before any experiment, because a self-loop is not a candidate link and would otherwise enter the training graph.
+
+\textbf{Facebook} is an anonymised snapshot of a friendship network among users of a social networking service. Each edge is a reciprocal friendship. This graph is the densest of the three, has the highest clustering coefficient, and is the only graph among the three that is a social network in the literal sense; the two citation graphs are used because they are the standard benchmarks in the link prediction literature \citep{liben2007link}.
+
+The difference between the citation graphs and the friendship graph is not incidental. Average degree ranges from 2.78 to 43.69, and the clustering coefficient ranges from 0.14 to 0.61. A neighbourhood-overlap signal is expected to behave differently across this range, and the analysis in Chapter~\ref{ch:results} keeps that contrast explicit rather than pooling the three graphs.
+
+\section{Data Splitting and Negative Sampling}
+\label{sec:negatives}
+
+\subsection{Edge-level split}
+
+Each graph is split at the level of edges. Twenty per cent of the edges are held out as the positive test set $E^{+}_{\text{test}}$; the remaining edges form the training graph $G_{\text{train}}$, and a further set of training positives $E^{+}_{\text{train}}$ is drawn from it. Nodes are never removed: a node that loses all of its edges remains in $G_{\text{train}}$ as an isolated node, and its embedding is therefore uninformative. This choice is deliberate, because removing nodes would change the candidate set and consequently the negative distribution.
+
+The split is repeated ten times with seeds $1,\dots,10$. All methods, including the heuristics, are evaluated on the same ten splits.
+
+\subsection{Two candidate-negative protocols}
+\label{sec:protocols}
+
+Candidate negatives are node pairs that are not edges in the graph. Two ways of drawing them are used, and both are reported for every method:
+
+\begin{itemize}
+    \item \textbf{Protocol A (uniform).} Candidates are drawn uniformly from the non-edges of the graph.
+    \item \textbf{Protocol B (degree-matched).} For each held-out positive edge $(u,v)$, one candidate endpoint is drawn from the degree bucket of $u$ and the other from the degree bucket of $v$. Nodes are sorted by degree and cut into 60 equiprobable buckets. The pair is rejected if it is an edge of the graph or has already been drawn.
+\end{itemize}
+
+Protocol B exists because of a well-known property of social graphs: real edges connect high-degree nodes more often than chance would predict. Under Protocol A the negative class therefore has a lower degree product than the positive class, and any score that correlates with degree---including the norm of a learned embedding---can rank candidates correctly without using any structural information \citep{zhou2009unbiased}. Under Protocol B the two classes have comparable degree profiles, so the ranking has to come from something other than degree.
+
+\subsection{Sample isolation}
+\label{sec:isolation}
+
+An evaluation is only meaningful if the negative class contains no real edges and if the training and test negatives are distinct. The sampler used in the earlier pilot violated both conditions:
+
+\begin{enumerate}
+    \item Candidates were enumerated from the non-edges of $G_{\text{train}}$. Held-out positives are non-edges of $G_{\text{train}}$ by construction, so each split silently labelled a fraction of the true links as negatives.
+    \item Training and test negatives were drawn independently. The same pair could be used to fit the classifier and to test it.
+    \item Self-loops were not removed, so they could be drawn as candidates.
+\end{enumerate}
+
+Table~\ref{tab:legacy-leak} reports the average number of violations per split for the earlier sampler, measured on the same ten splits. The effect is negligible on the sparse citation graphs and substantial on the dense friendship graph: on average 389.6 of the 17{,}646 test negatives of a Facebook split (2.21\%) were held-out edges.
+
+\begin{table}[htbp]
+\centering
+\caption{Audit of the earlier sampler over ten splits. Each column is an average per split. Every count is zero under the corrected protocol.}
+\label{tab:legacy-leak}
+\begin{tabular}{lrrrr}
+\toprule
+Graph & Test negatives & Held-out positives & Held-out positives & Training/test \\
+      & per split      & in test negatives  & in train negatives & negative overlap \\
+\midrule
+Cora     & 1{,}055 & 1.7 & 3.3 & 3.6 \\
+Citeseer & 932      & 0.9 & 4.0 & 2.9 \\
+Facebook & 17{,}646 & 389.6 & 1{,}413.7 & 1{,}166.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The corrected protocol makes three changes. Candidates are drawn from the non-edges of the full graph, so the held-out positives are excluded by construction. Test negatives are drawn first, and training negatives explicitly exclude them. Self-loops are dropped before splitting. The sampler is additionally made independent of the process hash seed, so a split can be reproduced in a different process; the insertion order of equal-degree nodes previously depended on the hash seed and changed the sample.
+
+Every experiment asserts zero violations for each of the four counts in Table~\ref{tab:legacy-leak} before a score is computed, and the assertion is part of the code rather than a manual check.
+
+\section{Baselines and Variants}
+\label{sec:baselines}
+
+Three families are compared.
+
+\textbf{Local heuristics.} These assign a score to a node pair from neighbourhood overlap and require no training: degree product, common neighbours (CN), Jaccard coefficient \citep{liben2007link}, the Adamic--Adar index \citep{adamic2003friends} and the resource allocation index \citep{zhou2009unbiased}. Degree product is included as a diagnostic rather than as a competitor: it uses degree only, so its AUC measures how much of a protocol's signal comes from degree.
+
+\textbf{Representation learning with unmodified walks.} DeepWalk \citep{perozzi2014deepwalk} with uniform transition probabilities, and Node2Vec \citep{grover2016node2vec} with the two standard parameter settings that interpolate between breadth-first and depth-first behaviour.
+
+\textbf{Similarity-weighted walks.} The proposed method uses the transition probability of Chapter~\ref{ch:method}, with the similarity computed as Jaccard, Adamic--Adar or resource allocation. A variant multiplies the similarity weight by the Node2Vec return and in-out parameters, so that a walk can be biased by both local structure and search direction.
+
+For every embedding method the edge representation is the Hadamard product of the two endpoint vectors, and the classifier is logistic regression trained on $E^{+}_{\text{train}}$ and $E^{-}_{\text{train}}$. The classifier, its hyperparameters and the splits are identical across methods; only the walk that produces the embeddings differs.
+
+\section{Metrics}
+\label{sec:metrics}
+
+Four metrics are reported.
+
+\textbf{AUC} is the probability that a randomly chosen positive pair is ranked above a randomly chosen negative pair. It is threshold-free and comparable across graphs.
+
+\textbf{Average precision (AP)} summarises the precision--recall curve and is more sensitive than AUC to the top of the ranking.
+
+\textbf{Hits@K and MRR} measure the ranking quality of a recommendation-style output. For each held-out positive edge, its rank is computed against a pool of 1{,}000 candidates drawn from the negative set of that split (the whole negative set when it is smaller). Hits@10 is the fraction of positives ranked in the top ten; MRR is the mean reciprocal rank. Ties are resolved pessimistically, so a positive that ties with a candidate is assigned the worse rank.
+
+\section{Hyperparameters and Implementation}
+\label{sec:implementation}
+
+Table~\ref{tab:hyper} lists the settings. They are held fixed across datasets so that the comparison reflects the walk strategy rather than per-dataset tuning. The embedding dimension is 64, and the walk length, walk count and window size follow the values used by DeepWalk on graphs of this size \citep{perozzi2014deepwalk}.
+
+\begin{table}[htbp]
+\centering
+\caption{Experimental settings, held fixed across all datasets and methods.}
+\label{tab:hyper}
+\begin{tabular}{ll}
+\toprule
+Item & Value \\
+\midrule
+Embedding dimension $d$ & 64 \\
+Walk length $l$ & 40 \\
+Walks per node $r$ & 10 \\
+Skip-gram window $w$ & 5 \\
+Similarity smoothing $\beta$ & 0.2 \\
+Sharpening exponent $\gamma$ & 1.0 \\
+Test ratio & 20\% \\
+Degree buckets (Protocol B) & 60 \\
+Ranking pool per query & 1{,}000 \\
+Splits per dataset & 10 (seeds 1--10) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All experiments run in Python 3.12 with NetworkX for graph handling, gensim for Skip-gram training and scikit-learn for the classifier. Two implementation choices are required for the results to be reproducible. Word2Vec is trained with a single worker, because multi-threaded training introduces variation of the order of the effect being measured. The sampler and the walk generator receive explicit seeds, and the process hash seed is fixed, so that a split and its walks can be regenerated in a different process.
+
+\section{Statistical Treatment}
+\label{sec:stats}
+
+Each method produces ten paired observations per graph, one per split. Two summaries are reported. The first is the mean and standard deviation across splits, which measures how much a method's score moves when the graph is re-split. The second is a paired test between two methods on the same splits, which asks whether the difference is consistent in sign.
+
+The distinction matters for interpretation. A difference that is consistent across ten splits can be statistically detectable while remaining small relative to the split-to-split variation of the score itself. In that case the difference is reported as measurable but not practically meaningful, and the discussion in Chapter~\ref{ch:results} uses this criterion explicitly.
+
+\section{Computational Cost}
+\label{sec:cost}
+
+Similarity-weighted walks add one cost to the standard pipeline. For an unmodified walk the transition probability is uniform, so sampling the next node costs $O(1)$ given the neighbour list. A weighted walk requires the similarity of each candidate neighbour, which for neighbourhood overlap costs $O(\deg(v))$ per candidate and is therefore $O(\deg(v)^2)$ per step in the worst case. The implementation caches the similarity of each edge, so the cost is paid once per edge per run, and the walk itself then costs $O(1)$ per step.
+
+The training cost of Skip-gram is unchanged, because the number of walks, their length and the vocabulary are the same as in DeepWalk. Measured wall-clock times per split are reported alongside the accuracy results in Chapter~\ref{ch:results}, so that the accuracy of each method can be read together with the cost of producing it.

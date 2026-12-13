@@ -1,0 +1,22 @@
+\begin{tabular}{lrrrr}
+\toprule
+Method & \multicolumn{2}{c}{Cora} & \multicolumn{2}{c}{Citeseer} \\
+ & A & B & A & B \\
+\midrule
+\multicolumn{5}{l}{\emph{Local heuristics}} \\
+degree product & 0.6280{\scriptsize$\pm$0.0111} & 0.5100{\scriptsize$\pm$0.0015} & 0.5914{\scriptsize$\pm$0.0022} & 0.5041{\scriptsize$\pm$0.0015} \\
+CN & 0.6965{\scriptsize$\pm$0.0083} & 0.6953{\scriptsize$\pm$0.0106} & 0.6544{\scriptsize$\pm$0.0086} & 0.6498{\scriptsize$\pm$0.0077} \\
+Jaccard & 0.6959{\scriptsize$\pm$0.0080} & 0.6958{\scriptsize$\pm$0.0104} & 0.6544{\scriptsize$\pm$0.0086} & 0.6508{\scriptsize$\pm$0.0080} \\
+AA & 0.6974{\scriptsize$\pm$0.0087} & 0.6961{\scriptsize$\pm$0.0106} & 0.6546{\scriptsize$\pm$0.0085} & 0.6505{\scriptsize$\pm$0.0078} \\
+RA & 0.6973{\scriptsize$\pm$0.0087} & 0.6961{\scriptsize$\pm$0.0107} & 0.6545{\scriptsize$\pm$0.0085} & 0.6506{\scriptsize$\pm$0.0079} \\
+\midrule
+\multicolumn{5}{l}{\emph{Embedding methods (Hadamard + logistic regression)}} \\
+DeepWalk & 0.7934{\scriptsize$\pm$0.0104} & 0.8004{\scriptsize$\pm$0.0140} & 0.6721{\scriptsize$\pm$0.0099} & 0.6952{\scriptsize$\pm$0.0058} \\
+Node2Vec BFS & 0.7846{\scriptsize$\pm$0.0237} & 0.7934{\scriptsize$\pm$0.0158} & 0.6698{\scriptsize$\pm$0.0121} & 0.6934{\scriptsize$\pm$0.0071} \\
+Node2Vec DFS & 0.8009{\scriptsize$\pm$0.0133} & 0.8053{\scriptsize$\pm$0.0138} & 0.6723{\scriptsize$\pm$0.0151} & 0.6986{\scriptsize$\pm$0.0095} \\
+Ours Jaccard & 0.7944{\scriptsize$\pm$0.0173} & 0.8001{\scriptsize$\pm$0.0126} & 0.6675{\scriptsize$\pm$0.0125} & 0.6973{\scriptsize$\pm$0.0119} \\
+Ours RA & 0.7918{\scriptsize$\pm$0.0134} & 0.7998{\scriptsize$\pm$0.0160} & 0.6705{\scriptsize$\pm$0.0136} & 0.6965{\scriptsize$\pm$0.0114} \\
+Ours AA & 0.7953{\scriptsize$\pm$0.0071} & 0.8009{\scriptsize$\pm$0.0141} & 0.6706{\scriptsize$\pm$0.0123} & 0.6925{\scriptsize$\pm$0.0092} \\
+Ours Jaccard + Node2Vec & 0.8090{\scriptsize$\pm$0.0239} & 0.8055{\scriptsize$\pm$0.0143} & 0.6719{\scriptsize$\pm$0.0166} & 0.6964{\scriptsize$\pm$0.0121} \\
+\bottomrule
+\end{tabular}

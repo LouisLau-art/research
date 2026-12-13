@@ -1,0 +1,158 @@
+\chapter{Results and Analysis}
+\label{ch:results}
+
+% **************************** Define Graphics Path **************************
+\ifpdf
+    \graphicspath{{Chapter5/Figs/Raster/}{Chapter5/Figs/PDF/}{Chapter5/Figs/}}
+\else
+    \graphicspath{{Chapter5/Figs/Vector/}{Chapter5/Figs/}}
+\fi
+
+\section{Reading Guide}
+
+All numbers in this chapter come from ten independent splits of each graph under the protocol of Chapter~\ref{ch:design}. Each cell reports the mean over splits with the standard deviation across splits in small type. Because a standard deviation of about 0.01 is typical for these graphs, differences below that scale are treated as ambiguous unless a paired test shows a consistent sign across splits.
+
+The chapter is organised around four questions, in the order in which they matter for the thesis claim:
+
+\begin{enumerate}
+    \item What does the corrected sampling protocol change, and how large is that change relative to the differences between methods (Section~\ref{sec:res-protocol})?
+    \item Do representation-learning methods rank links better than local heuristics, and is the answer stable across the three graphs (Section~\ref{sec:res-main})?
+    \item Does weighting the walk by structural similarity improve on an unweighted walk (Section~\ref{sec:res-weight})?
+    \item What do the ranking metrics and the running times add that AUC does not (Sections~\ref{sec:res-rank} and~\ref{sec:res-cost})?
+\end{enumerate}
+
+\section{What the Corrected Protocol Changes}
+\label{sec:res-protocol}
+
+Table~\ref{tab:legacy-vs-clean} compares the same four overlap-based scorers on the same splits, once with the sampling used in the earlier pilot and once with the corrected protocol. Nothing about the scorers changes, so any difference is attributable to the candidate set.
+
+\begin{table}[htbp]
+\centering
+\caption{Heuristic AUC under the original sampler and under the corrected protocol (Protocol B, ten splits). $\Delta$ is the corrected value minus the original value.}
+\label{tab:legacy-vs-clean}
+\input{Chapter5/tables/tab_legacy_vs_clean}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Chapter5/Figs/PDF/fig5_1_protocol_shift}
+\caption{Heuristic AUC under the original sampler and under the corrected protocol (Protocol B, ten splits). The two bars of each pair use identical scorers and identical splits; only the candidate set differs.}
+\label{fig:protocol-shift}
+\end{figure}
+
+% FILL: 协议修正对三张图启发式 AUC 的影响（数值方向与量级）
+
+Figure~\ref{fig:protocol-shift} shows the same comparison as a picture: the bars of a pair differ only in which candidate set they were scored against.
+
+The direction of the change is worth stating precisely, because it is the opposite of the naive expectation. Replacing a label does not automatically inflate a score. Under the legacy sampler a held-out edge that entered the candidate set carried a high overlap score and a negative label; such a pair is a hard negative, and it depresses the AUC of any scorer that ranks by overlap. Removing those pairs therefore raises the score on the graph where they are frequent, which is the dense friendship graph. On the sparse citation graphs the contamimation rate is below 0.2 per cent of the candidate set, and the effect is within the split-to-split noise.
+
+Two channels are at work and only one is visible in Table~\ref{tab:legacy-vs-clean}. The visible channel is label contamination, which acts on heuristics and on learned scorers alike. The second channel is the reuse of the same negative pair in training and in testing; it can only act on methods that fit a classifier, and it can inflate a score rather than depress it. The audit in Chapter~\ref{ch:design} counts those overlaps, and both counts are zero under the corrected protocol, but the size of the inflation that the overlap would have produced is not separately estimated here. This is stated as a limitation rather than as a measured effect.
+
+\section{Local Heuristics versus Representation Learning}
+\label{sec:res-main}
+
+Table~\ref{tab:auc} is the main result. It reports AUC for seven embedding methods and five local scorers on the three graphs, under both candidate protocols.
+
+\begin{table}[htbp]
+\centering
+\caption{AUC on three graphs under Protocol A (uniform candidates) and Protocol B (degree-matched candidates). Mean and standard deviation over ten splits.}
+\label{tab:auc}
+\footnotesize
+\input{Chapter5/tables/tab_auc}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Chapter5/Figs/PDF/fig5_3_auc_b}
+\caption{AUC under Protocol B. Bars show the mean over ten splits and whiskers one standard deviation. The vertical axis is scaled independently per graph because the absolute level differs substantially between the sparse citation graphs and the dense friendship graph.}
+\label{fig:auc-bars}
+\end{figure}
+
+Figure~\ref{fig:auc-bars} shows the same numbers as Table~\ref{tab:auc} for Protocol B, with the split-to-split variation attached to each bar.
+
+% FILL: 表示学习 vs 启发式（协议 B）在三张图上的差距
+
+Average precision in Table~\ref{tab:ap} tells the same story from the top of the ranking rather than from the whole ordering, and it is the metric on which a difference in ranking quality shows up most clearly.
+
+\begin{table}[htbp]
+\centering
+\caption{Average precision under Protocol B. Mean and standard deviation over ten splits.}
+\label{tab:ap}
+\footnotesize
+\input{Chapter5/tables/tab_ap}
+\end{table}
+
+% FILL: AP 与 AUC 结论是否一致
+
+\section{Does Structural Weighting Improve the Walk?}
+\label{sec:res-weight}
+
+Table~\ref{tab:paired} reports paired comparisons on the same splits. Each row is a mean difference in AUC, the paired $t$ statistic, the $p$ value, and the number of splits in which the first method scored higher.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired comparisons of AUC under Protocol B. The count in parentheses is the number of splits, out of ten, in which the first method scored higher.}
+\label{tab:paired}
+\footnotesize
+\input{Chapter5/tables/tab_paired}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{Chapter5/Figs/PDF/fig5_2_gap_ab}
+\caption{Best embedding method minus best local heuristic, in AUC, under the two candidate protocols. A bar near zero means the two families are indistinguishable on that graph under that protocol.}
+\label{fig:gap-ab}
+\end{figure}
+
+Figure~\ref{fig:gap-ab} summarises the comparison between the two families. The distance between the two families is large on both citation graphs and small on the friendship graph, and it barely moves between the two candidate protocols on the citation graphs.
+
+% FILL: 加权 vs DeepWalk 的结论；Jaccard/RA/AA 三种权重之间有无差别
+
+The three similarity functions are compared as well. Jaccard, Adamic--Adar and resource allocation differ in how they treat high-degree common neighbours, so a difference between them would indicate that the walk is responding to the degree profile of the neighbourhood rather than to overlap alone.
+
+\section{Ranking Metrics}
+\label{sec:res-rank}
+
+AUC answers a global question: how often is a true link ranked above a random non-link. A recommendation system asks a narrower question: among the first few candidates shown to a user, how many are real. Table~\ref{tab:rank} reports Hits@10, Hits@50 and MRR, computed for each held-out positive against a pool of one thousand candidates drawn from the negative set of its split.
+
+\begin{table}[htbp]
+\centering
+\caption{Ranking quality under Protocol B, measured against a pool of 1{,}000 candidates per query.}
+\label{tab:rank}
+\footnotesize
+\input{Chapter5/tables/tab_rank}
+\end{table}
+
+% FILL: Hits@10 / MRR 上方法之间的差别是否比 AUC 更明显
+
+The three metrics are not independent, and the interesting comparison is between them. A method can win on MRR by moving a few hard positives up while losing nothing elsewhere, which is invisible in AUC; conversely, a method that wins on AUC can lose on Hits@10 if its gains are concentrated in the middle of the ranking.
+
+\section{Computational Cost}
+\label{sec:res-cost}
+
+Table~\ref{tab:runtime} reports the mean wall-clock time of one split, including walk generation, Skip-gram training and the logistic regression fit, for each embedding method.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean wall-clock time per split, in seconds, on a single CPU core with a single Word2Vec worker.}
+\label{tab:runtime}
+\footnotesize
+\input{Chapter5/tables/tab_runtime}
+\end{table}
+
+% FILL: 加权游走相对 DeepWalk 的额外开销
+
+The comparison that matters is between a weighted walk and its unweighted counterpart, because both share the number of walks, the walk length and the training procedure. Any difference in time is therefore attributable to the transition probability calculation, which is cached per edge in this implementation.
+
+\section{Discussion and Threats to Validity}
+\label{sec:res-discussion}
+
+% FILL: 综合结论——本文方法相对 DeepWalk 的位置，以及相对启发式的位置
+
+Three threats to the validity of these results are stated explicitly.
+
+\textbf{Graph type.} Two of the three graphs are citation networks, not social networks. Their degree distributions and clustering coefficients differ substantially from the friendship graph, and a conclusion drawn from all three by pooling would mix two different problems. The results are therefore reported per graph throughout.
+
+\textbf{Protocol dependence.} The ranking of methods depends on how candidates are drawn. This is not a defect of the experiment but a property of the task, and it is the reason both protocols are reported. A method that ranks first under one protocol and second under the other has not been shown to be better in general.
+
+\textbf{Single-split fragility.} A single split can reverse the ordering of two methods whose mean difference is smaller than the split-to-split standard deviation. Every conclusion in this chapter is therefore stated over ten splits with a paired test, and the earlier single-split finding is reported as an example of this failure mode rather than as a result.
