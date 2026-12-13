@@ -24,16 +24,33 @@ Heuristic metrics are local topological measures that evaluate the likelihood of
     \begin{equation}
         \text{AA}(v_i, v_j) = \sum_{k \in N(v_i) \cap N(v_j)} \frac{1}{\log |N(v_k)|}
     \end{equation}
-    \item \textbf{Resource Allocation Index (RA)}: Similar to the Adamic-Adar index but penalizes high-degree common neighbors more severely using a linear degree reciprocal~\citep{zhou2009unbiased}.
+    \item \textbf{Resource Allocation Index (RA)}: Similar to the Adamic-Adar index but penalizes high-degree common neighbors more severely using a linear degree reciprocal~\citep{zhou2009local}.
 \end{itemize}
 
-While these heuristic metrics are widely used due to their simple physical interpretations and extreme computational efficiency, they rely entirely on localized structural information (usually only 1-hop or 2-hop neighborhoods) and fail to capture high-order global relationships.
+While these heuristic metrics are widely used due to their simple physical interpretations and extreme computational efficiency, they rely entirely on localized structural information (usually only 1-hop or 2-hop neighborhoods) and fail to capture high-order global relationships. Their ranking is also sensitive to the candidate set: a score built from neighbourhood overlap is a monotone function of overlap, so its measured discrimination depends on how many high-overlap non-edges the candidate set happens to contain \citep{yang2015evaluating}.
 
 \section{Network Representation Learning (NRL) and Random Walks}
 
 Network Representation Learning (also known as Network Embedding) aims to map graph nodes into a low-dimensional continuous vector space while preserving the network's structural properties. The seminal work DeepWalk~\citep{perozzi2014deepwalk} pioneered the use of natural language processing concepts on graphs. By treating random walks over a graph as sentences, it trains a Skip-gram model to learn node embeddings. 
 
 Node2Vec~\citep{grover2016node2vec} extended DeepWalk by introducing two hyperparameters, $p$ and $q$, to control the transition probabilities of random walks, balancing breadth-first search (BFS, capturing local structure) and depth-first search (DFS, capturing global structural equivalence). LINE~\citep{tang2015line} optimized embeddings by separately modeling first-order proximity (direct edge weights) and second-order proximity (shared neighborhood similarity) for large-scale graphs.
+
+A later line of work showed that these methods are closely related: several of them, including DeepWalk and Node2Vec, can be written as implicit matrix factorisation of a closed-form matrix derived from the graph \citep{qiu2018netmf}. This matters for the present thesis because it predicts what a change to the walk can and cannot buy. If two walk strategies produce sequences whose co-occurrence statistics factorise the same underlying matrix, the resulting embeddings carry similar information, and a modification to the transition probability can only change the result to the extent that it changes that matrix.
+
+Graph neural networks take a different route and aggregate features from multi-hop neighbourhoods directly \citep{zhang2018link}. They are not compared in this thesis, but they are the natural reference point for the question of whether structural information helps: a GNN receives neighbourhood structure by construction rather than through the sampling of a walk.
+
+\section{Evaluation Practice and Its Pitfalls}
+\label{sec:lit-evaluation}
+
+The comparison between these two families depends on the procedure that produces the numbers. Three properties of that procedure recur in the literature and each changes the measured ranking.
+
+\textbf{Candidate construction.} Negative candidates are node pairs believed not to be edges. In a supervised setting the belief comes from the observed graph, and a held-out edge is by construction absent from the training graph, so a sampler that enumerates non-edges of the training graph cannot exclude it. The resulting contamination is small on sparse graphs and grows with edge density, because the ratio of held-out edges to candidate pairs grows with average degree.
+
+\textbf{Degree confounding.} Real links connect high-degree nodes more often than chance predicts. A uniformly drawn candidate set therefore has a systematically lower degree profile than the positive set, and any score correlated with degree---including the norm of a learned embedding---can discriminate the two classes without using structure \citep{zhou2009local}. Degree-matched candidate sampling removes this channel, and the difference between the two protocols is itself informative: a method whose advantage disappears under degree matching was partly exploiting degree.
+
+\textbf{Overlap between training and test negatives.} If the two negative sets are drawn independently from the same pool, the same pair can appear in both, and the classifier has then seen a test instance during fitting. The effect is invisible in the reported score and disappears only if the sampler enforces disjointness explicitly.
+
+These three properties are not specific to any method, and the literature on evaluation \citep{yang2015evaluating} argues that they must be controlled before methods are ranked. Chapter~\ref{ch:design} implements the control, and Chapter~\ref{ch:results} reports what it changes.
 
 \section{Research Gap and Shortcomings}
 
@@ -43,4 +60,6 @@ Despite the success of random-walk-based graph representation models, a major li
 \end{equation}
 This means that when a walker is at node $v_i$, it is equally likely to transition to any of its neighbors, regardless of whether they share a tight local structure (e.g., high Jaccard similarity) or are only weakly connected. Node2Vec attempts to address this by biasing walk directions toward/away from the starting node, but its bias relies entirely on step distances rather than explicit topological similarities between neighbors. 
 
-This research aims to fill this gap by designing a transitional probability model guided directly by local similarity indicators, ensuring that the high-order embeddings learned via Skip-gram are structurally informed by localized clustering.
+This research fills the first gap by designing a transitional probability model guided directly by local similarity indicators, so that the embeddings learned via Skip-gram are structurally informed by local clustering.
+
+The second gap is the one this thesis treats as equally important. The literature that introduces structural bias into the walk reports gains measured under a single protocol, and the effect of the protocol on the reported gain is rarely separated from the effect of the method. Section~\ref{sec:lit-evaluation} shows that at least three properties of the protocol can move the measured ranking. This thesis therefore reports every method under two candidate protocols, with an explicit audit of the negative class, and treats a gain that does not survive the correction as not established.

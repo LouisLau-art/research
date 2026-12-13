@@ -24,24 +24,34 @@ Despite the proliferation of research on link prediction, two main paradigms exi
     \item \textbf{Network Representation Learning (NRL) Methods}: Algorithms like DeepWalk~\citep{perozzi2014deepwalk} and Node2Vec~\citep{grover2016node2vec} learn low-dimensional dense node embeddings by executing random walks and optimizing skip-gram models. However, they typically adopt a uniform random walk probability, which ignores the difference in structural closeness between neighbours.
 \end{itemize}
 
-The core research problem addressed in this study is the lack of smooth, interpretable integration between local heuristic similarity and high-order network representation learning. To solve this, this study aims to answer how to utilize local Jaccard similarity to guide random walk exploration in DeepWalk, balancing local structure preservation and global graph topology.
+Two research questions follow. The first is whether local structural similarity, written directly into the transition probability of a random walk, improves link prediction over a uniform walk. The second emerged while answering the first, and proved to be the more consequential of the two: whether the protocol used to measure such an improvement is itself sound, given that candidate non-edges are conventionally drawn from the training graph, which cannot exclude the held-out edges.
 
 \section{Significance of the Research}
 
-The theoretical and practical significance of this research lies in:
-\begin{itemize}
-    \item \textbf{Theoretical Contribution}: It bridges the gap between traditional topology-based metrics and modern graph representation learning, offering an unified mathematical framework with a smoothing parameter to balance local clustering and global structural search.
-    \item \textbf{Practical Application}: The proposed framework is lightweight and can run entirely on standard CPUs without requiring expensive GPU compute resources, making it highly suitable for resource-constrained engineering deployment in recommendation systems, anomaly detection, and academic network modeling.
-\end{itemize}
+The significance of this work lies in three places.
+
+\textbf{Methodological.} The isolation audit turns a silent bias in benchmark construction into an assertion that fails an experiment. It is cheap, it requires no retraining, and it applies to any method compared on the same splits, not only to the one proposed here.
+
+\textbf{Analytical.} The thesis separates two explanations that are usually confounded: the capacity of representation learning, and the design of the candidate set against which it is measured. On the dense friendship graph, part of the advantage previously attributed to representation learning is shown to follow the sampling protocol.
+
+\textbf{Practical.} The proposed walk is a drop-in replacement for the walk generator of an existing pipeline, it runs on a standard CPU, and its additional cost is a one-off similarity computation per edge that is cached. For resource-constrained deployments this matters more than a marginal accuracy gain that cannot be reproduced.
 
 \section{Research Objectives and Contents}
 
-The primary objective of this thesis is to propose a Jaccard-weighted random walk representation learning framework that out-performs conventional DeepWalk and classic similarity metrics on standard social graph datasets. The main research contents include:
+The objective of this thesis is to test, rather than to assume, whether embedding local structural similarity into the random walk of a representation learning method improves link prediction. The framing matters because the two families of methods are usually compared under evaluation protocols that are themselves rarely examined, and a difference attributed to a walk strategy can originate in the sampling of candidate non-edges.
+
+The work therefore has two parts. The first designs and implements a parameterised transition probability that weights each step of a walk by the similarity of the candidate neighbour, with a smoothing term that interpolates between a uniform walk and a similarity-driven walk, and evaluates it against unmodified DeepWalk and Node2Vec as well as against local heuristics. The second examines the evaluation protocol, quantifies how candidate sampling affects the measured differences between methods, and defines a corrected protocol under which every result is reported.
+
+The specific contents are:
+
 \begin{enumerate}
-    \item Designing and implementing a parameterized transitional probability model that leverages neighbor-wise similarity to adjust random walk step weights.
-    \item Exploring the parameter sensitivity of the smoothing factor $\beta$ on balancing local exploitation and global exploration.
-    \item Evaluating the learned node embeddings on downstream link classification tasks using a Logistic Regression classifier under standardized metric controls (AUC-ROC and AP).
+    \item Designing and implementing a parameterised transition probability that uses neighbour-wise similarity to adjust random walk step weights, with three similarity functions and an optional combination with the Node2Vec bias.
+    \item Examining the sensitivity of the smoothing term $\beta$ and the sharpening exponent $\gamma$, and identifying the range in which the walk departs from uniform behaviour.
+    \item Auditing the candidate-sampling procedure used in earlier work, quantifying the number of held-out edges that enter the negative class and the number of negative pairs shared between training and testing, and defining a protocol that provably excludes both.
+    \item Evaluating all methods on three graphs over ten independent splits under two candidate protocols, with AUC, average precision, Hits@K and mean reciprocal rank, and reporting each conclusion together with the dispersion across splits and a paired test.
 \end{enumerate}
+
+The empirical outcome of this programme is reported in Chapter~\ref{ch:results}. It is partly negative: the similarity-weighted walks do not outperform unweighted DeepWalk at the settings examined. The thesis reports this outcome with its diagnosis rather than reframing the objective after the fact, because a well-supported negative result constrains the design space more usefully than an unsupported positive one.
 
 \section{Thesis Outline}
 

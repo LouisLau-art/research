@@ -4,19 +4,19 @@ Method & \multicolumn{2}{c}{Cora} & \multicolumn{2}{c}{Citeseer} \\
  & A & B & A & B \\
 \midrule
 \multicolumn{5}{l}{\emph{Local heuristics}} \\
-degree product & 0.6280{\scriptsize$\pm$0.0111} & 0.5100{\scriptsize$\pm$0.0015} & 0.5914{\scriptsize$\pm$0.0022} & 0.5041{\scriptsize$\pm$0.0015} \\
-CN & 0.6965{\scriptsize$\pm$0.0083} & 0.6953{\scriptsize$\pm$0.0106} & 0.6544{\scriptsize$\pm$0.0086} & 0.6498{\scriptsize$\pm$0.0077} \\
-Jaccard & 0.6959{\scriptsize$\pm$0.0080} & 0.6958{\scriptsize$\pm$0.0104} & 0.6544{\scriptsize$\pm$0.0086} & 0.6508{\scriptsize$\pm$0.0080} \\
-AA & 0.6974{\scriptsize$\pm$0.0087} & 0.6961{\scriptsize$\pm$0.0106} & 0.6546{\scriptsize$\pm$0.0085} & 0.6505{\scriptsize$\pm$0.0078} \\
-RA & 0.6973{\scriptsize$\pm$0.0087} & 0.6961{\scriptsize$\pm$0.0107} & 0.6545{\scriptsize$\pm$0.0085} & 0.6506{\scriptsize$\pm$0.0079} \\
+degree product & 0.6320{\scriptsize$\pm$0.0107} & 0.5100{\scriptsize$\pm$0.0017} & 0.5918{\scriptsize$\pm$0.0066} & 0.5044{\scriptsize$\pm$0.0013} \\
+CN & 0.7000{\scriptsize$\pm$0.0076} & 0.6988{\scriptsize$\pm$0.0090} & 0.6542{\scriptsize$\pm$0.0090} & 0.6488{\scriptsize$\pm$0.0086} \\
+Jaccard & 0.6995{\scriptsize$\pm$0.0076} & 0.6993{\scriptsize$\pm$0.0088} & 0.6542{\scriptsize$\pm$0.0090} & 0.6499{\scriptsize$\pm$0.0088} \\
+AA & 0.7009{\scriptsize$\pm$0.0078} & 0.6997{\scriptsize$\pm$0.0090} & 0.6543{\scriptsize$\pm$0.0090} & 0.6496{\scriptsize$\pm$0.0086} \\
+RA & 0.7009{\scriptsize$\pm$0.0078} & 0.6997{\scriptsize$\pm$0.0090} & 0.6543{\scriptsize$\pm$0.0090} & 0.6497{\scriptsize$\pm$0.0087} \\
 \midrule
 \multicolumn{5}{l}{\emph{Embedding methods (Hadamard + logistic regression)}} \\
-DeepWalk & 0.7934{\scriptsize$\pm$0.0104} & 0.8004{\scriptsize$\pm$0.0140} & 0.6721{\scriptsize$\pm$0.0099} & 0.6952{\scriptsize$\pm$0.0058} \\
-Node2Vec BFS & 0.7846{\scriptsize$\pm$0.0237} & 0.7934{\scriptsize$\pm$0.0158} & 0.6698{\scriptsize$\pm$0.0121} & 0.6934{\scriptsize$\pm$0.0071} \\
-Node2Vec DFS & 0.8009{\scriptsize$\pm$0.0133} & 0.8053{\scriptsize$\pm$0.0138} & 0.6723{\scriptsize$\pm$0.0151} & 0.6986{\scriptsize$\pm$0.0095} \\
-Ours Jaccard & 0.7944{\scriptsize$\pm$0.0173} & 0.8001{\scriptsize$\pm$0.0126} & 0.6675{\scriptsize$\pm$0.0125} & 0.6973{\scriptsize$\pm$0.0119} \\
-Ours RA & 0.7918{\scriptsize$\pm$0.0134} & 0.7998{\scriptsize$\pm$0.0160} & 0.6705{\scriptsize$\pm$0.0136} & 0.6965{\scriptsize$\pm$0.0114} \\
-Ours AA & 0.7953{\scriptsize$\pm$0.0071} & 0.8009{\scriptsize$\pm$0.0141} & 0.6706{\scriptsize$\pm$0.0123} & 0.6925{\scriptsize$\pm$0.0092} \\
-Ours Jaccard + Node2Vec & 0.8090{\scriptsize$\pm$0.0239} & 0.8055{\scriptsize$\pm$0.0143} & 0.6719{\scriptsize$\pm$0.0166} & 0.6964{\scriptsize$\pm$0.0121} \\
+DeepWalk & 0.7967{\scriptsize$\pm$0.0116} & 0.8016{\scriptsize$\pm$0.0125} & 0.6705{\scriptsize$\pm$0.0100} & 0.6940{\scriptsize$\pm$0.0078} \\
+Node2Vec BFS & 0.7865{\scriptsize$\pm$0.0186} & 0.7953{\scriptsize$\pm$0.0140} & 0.6685{\scriptsize$\pm$0.0094} & 0.6916{\scriptsize$\pm$0.0075} \\
+Node2Vec DFS & 0.8012{\scriptsize$\pm$0.0118} & 0.8058{\scriptsize$\pm$0.0120} & 0.6745{\scriptsize$\pm$0.0097} & 0.6987{\scriptsize$\pm$0.0078} \\
+Ours Jaccard & 0.7952{\scriptsize$\pm$0.0140} & 0.8002{\scriptsize$\pm$0.0109} & 0.6704{\scriptsize$\pm$0.0115} & 0.6962{\scriptsize$\pm$0.0090} \\
+Ours RA & 0.7937{\scriptsize$\pm$0.0164} & 0.8007{\scriptsize$\pm$0.0135} & 0.6700{\scriptsize$\pm$0.0112} & 0.6950{\scriptsize$\pm$0.0086} \\
+Ours AA & 0.7950{\scriptsize$\pm$0.0125} & 0.8018{\scriptsize$\pm$0.0135} & 0.6700{\scriptsize$\pm$0.0098} & 0.6924{\scriptsize$\pm$0.0077} \\
+Ours Jaccard + Node2Vec & 0.8081{\scriptsize$\pm$0.0171} & 0.8051{\scriptsize$\pm$0.0125} & 0.6725{\scriptsize$\pm$0.0127} & 0.6972{\scriptsize$\pm$0.0089} \\
 \bottomrule
 \end{tabular}

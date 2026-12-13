@@ -63,7 +63,7 @@ Candidate negatives are node pairs that are not edges in the graph. Two ways of 
     \item \textbf{Protocol B (degree-matched).} For each held-out positive edge $(u,v)$, one candidate endpoint is drawn from the degree bucket of $u$ and the other from the degree bucket of $v$. Nodes are sorted by degree and cut into 60 equiprobable buckets. The pair is rejected if it is an edge of the graph or has already been drawn.
 \end{itemize}
 
-Protocol B exists because of a well-known property of social graphs: real edges connect high-degree nodes more often than chance would predict. Under Protocol A the negative class therefore has a lower degree product than the positive class, and any score that correlates with degree---including the norm of a learned embedding---can rank candidates correctly without using any structural information \citep{zhou2009unbiased}. Under Protocol B the two classes have comparable degree profiles, so the ranking has to come from something other than degree.
+Protocol B exists because of a well-known property of social graphs: real edges connect high-degree nodes more often than chance would predict. Under Protocol A the negative class therefore has a lower degree product than the positive class, and any score that correlates with degree---including the norm of a learned embedding---can rank candidates correctly without using any structural information \citep{zhou2009local}. Under Protocol B the two classes have comparable degree profiles, so the ranking has to come from something other than degree.
 
 \subsection{Sample isolation}
 \label{sec:isolation}
@@ -103,7 +103,7 @@ Every experiment asserts zero violations for each of the four counts in Table~\r
 
 Three families are compared.
 
-\textbf{Local heuristics.} These assign a score to a node pair from neighbourhood overlap and require no training: degree product, common neighbours (CN), Jaccard coefficient \citep{liben2007link}, the Adamic--Adar index \citep{adamic2003friends} and the resource allocation index \citep{zhou2009unbiased}. Degree product is included as a diagnostic rather than as a competitor: it uses degree only, so its AUC measures how much of a protocol's signal comes from degree.
+\textbf{Local heuristics.} These assign a score to a node pair from neighbourhood overlap and require no training: degree product, common neighbours (CN), Jaccard coefficient \citep{liben2007link}, the Adamic--Adar index \citep{adamic2003friends} and the resource allocation index \citep{zhou2009local}. Degree product is included as a diagnostic rather than as a competitor: it uses degree only, so its AUC measures how much of a protocol's signal comes from degree.
 
 \textbf{Representation learning with unmodified walks.} DeepWalk \citep{perozzi2014deepwalk} with uniform transition probabilities, and Node2Vec \citep{grover2016node2vec} with the two standard parameter settings that interpolate between breadth-first and depth-first behaviour.
 

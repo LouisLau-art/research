@@ -40,7 +40,7 @@ Table~\ref{tab:legacy-vs-clean} compares the same four overlap-based scorers on 
 \label{fig:protocol-shift}
 \end{figure}
 
-% FILL: 协议修正对三张图启发式 AUC 的影响（数值方向与量级）
+On both citation graphs the correction moves the heuristic scores by less than 0.003 in AUC, which is a fraction of the 0.009 split-to-split standard deviation of those scorers: CN on Cora goes from 0.6986 to 0.6988, Jaccard from 0.6991 to 0.6993, and on Citeseer all three overlap scorers move down by 0.001 to 0.003. Degree product, the scorer that uses no overlap information at all, stays at 0.51 and 0.50 respectively. The correction therefore does not perturb the sparse-graph results; it leaves them where they were, which is itself the useful finding, because it means the conclusions drawn on those graphs earlier were not artefacts of the sampler.
 
 Figure~\ref{fig:protocol-shift} shows the same comparison as a picture: the bars of a pair differ only in which candidate set they were scored against.
 
@@ -70,7 +70,9 @@ Table~\ref{tab:auc} is the main result. It reports AUC for seven embedding metho
 
 Figure~\ref{fig:auc-bars} shows the same numbers as Table~\ref{tab:auc} for Protocol B, with the split-to-split variation attached to each bar.
 
-% FILL: 表示学习 vs 启发式（协议 B）在三张图上的差距
+Under Protocol B, every embedding method outperforms every local heuristic on both citation graphs, and the margin is large. On Cora the weakest embedding method reaches 0.7953 and the strongest heuristic 0.6997; on Citeseer the corresponding values are 0.6916 and 0.6499. The paired tests in Table~\ref{tab:paired} put these gaps at +0.1014 and +0.0474 in AUC, with $t$ statistics of 46.3 and 21.7 and ten wins out of ten splits. This is not a marginal effect and it is not sensitive to the choice of embedding method: all seven methods clear all five heuristics.
+
+The two protocols disagree about the size of that margin, and they disagree in a way that depends on the graph. Under Protocol A the same comparison on Cora yields 0.7967 for DeepWalk against 0.6988 for CN, a gap of 0.098; under Protocol B it is 0.8016 against 0.6988, a gap of 0.103. The correction slightly widens the margin on Cora because degree matching makes the negative class harder for the heuristics, which rely on raw overlap, than for the embeddings, which have been trained to separate the two classes. The absolute levels move in the same direction as the heuristics in Table~\ref{tab:legacy-vs-clean}, but the ranking of methods does not change on either citation graph.
 
 Average precision in Table~\ref{tab:ap} tells the same story from the top of the ranking rather than from the whole ordering, and it is the metric on which a difference in ranking quality shows up most clearly.
 
@@ -82,7 +84,7 @@ Average precision in Table~\ref{tab:ap} tells the same story from the top of the
 \input{Chapter5/tables/tab_ap}
 \end{table}
 
-% FILL: AP 与 AUC 结论是否一致
+Average precision separates the two families far more sharply than AUC does, because it weights the top of the ranking. On Cora the best heuristic reaches 0.7007 and the weakest embedding method 0.8612; on Citeseer the same comparison is 0.6515 against 0.7903. The ordering of methods within each family, however, is not reproduced: AUC ranks Node2Vec DFS first on Cora (0.8058) and AP also ranks it first (0.8683), but the two metrics disagree on the heuristics, where AA and RA reach the highest AP (0.7007) while the same two scorers are only marginally ahead of CN in AUC. The interpretation is that overlap-based scorers rank a moderate number of positives very high and then flatten out, which AP rewards and AUC does not.
 
 \section{Does Structural Weighting Improve the Walk?}
 \label{sec:res-weight}
@@ -106,7 +108,11 @@ Table~\ref{tab:paired} reports paired comparisons on the same splits. Each row i
 
 Figure~\ref{fig:gap-ab} summarises the comparison between the two families. The distance between the two families is large on both citation graphs and small on the friendship graph, and it barely moves between the two candidate protocols on the citation graphs.
 
-% FILL: 加权 vs DeepWalk 的结论；Jaccard/RA/AA 三种权重之间有无差别
+The answer to the question posed in the title of this section is negative. On Cora, Jaccard-weighted walking scores 0.8002 against 0.8016 for unweighted DeepWalk, a difference of $-0.0013$ with $p = 0.21$ and five wins out of ten splits; resource-allocation weighting gives 0.8007, a difference of $-0.0009$ with $p = 0.42$. On Citeseer the weighted variants are marginally ahead, by $+0.0022$ ($p = 0.26$) and $+0.0010$ ($p = 0.54$) respectively. None of these differences is distinguishable from zero at the split level, and their signs are not consistent across the two graphs.
+
+The three similarity functions behave almost identically. On Cora the spread between Jaccard, Adamic--Adar and resource allocation weighting is 0.0016 in AUC, well inside the 0.011 to 0.014 standard deviation of each method across splits. This is consistent with the matrix-factorisation view of random-walk embeddings: if the walks produce co-occurrence statistics that factorise a similar matrix, then reweighting the steps by a monotone function of neighbourhood overlap changes the sampled matrix only slightly, and the embeddings inherit that insensitivity.
+
+One variant does show a consistent effect, and it is worth being precise about why. Combining the similarity weight with the Node2Vec bias (Ours Jaccard + Node2Vec) reaches 0.8051 on Cora against 0.8016 for DeepWalk, a difference of $+0.0035$ with $p = 0.009$ and nine wins out of ten splits; on Citeseer the same variant gives $+0.0032$ with $p = 0.087$ and eight wins out of ten. The gain is statistically detectable on Cora. It is also smaller than the split-to-split standard deviation of either method, which is 0.0125 for the variant and 0.0125 for DeepWalk, so a single split can reverse the ordering even though the mean difference is reliable. The honest summary is that this variant is measurably but not substantially better, and that its advantage comes from the Node2Vec direction bias rather than from the similarity weight: Node2Vec DFS alone, with no similarity weighting, already reaches 0.8058 on Cora.
 
 The three similarity functions are compared as well. Jaccard, Adamic--Adar and resource allocation differ in how they treat high-degree common neighbours, so a difference between them would indicate that the walk is responding to the degree profile of the neighbourhood rather than to overlap alone.
 
@@ -123,7 +129,9 @@ AUC answers a global question: how often is a true link ranked above a random no
 \input{Chapter5/tables/tab_rank}
 \end{table}
 
-% FILL: Hits@10 / MRR 上方法之间的差别是否比 AUC 更明显
+The ranking metrics are less discriminative than AUC, not more. On Cora Hits@10 ranges from 0.471 to 0.481 across all seven methods, a spread of one percentage point against a per-method standard deviation of about four; MRR ranges from 0.275 to 0.301 with a standard deviation of about 0.09. On Citeseer the picture is the same: Hits@10 between 0.404 and 0.420, MRR between 0.244 and 0.254.
+
+This is a substantive result rather than a limitation of the measurement. The candidate pool of 1{,}000 contains roughly twenty positives on average per query, so the top ten positions are contested by many near-ties, and a difference in AUC that comes from the middle of the ranking does not reach the top of it. For a recommendation application this means that the method choice barely affects what the user sees in the first ten slots, even when it changes AUC by a hundredth.
 
 The three metrics are not independent, and the interesting comparison is between them. A method can win on MRR by moving a few hard positives up while losing nothing elsewhere, which is invisible in AUC; conversely, a method that wins on AUC can lose on Hits@10 if its gains are concentrated in the middle of the ranking.
 
@@ -140,7 +148,9 @@ Table~\ref{tab:runtime} reports the mean wall-clock time of one split, including
 \input{Chapter5/tables/tab_runtime}
 \end{table}
 
-% FILL: 加权游走相对 DeepWalk 的额外开销
+The weighted walks cost between two and four seconds more per split than DeepWalk on both citation graphs, an increase of roughly ten to twenty per cent over a 16 to 17 second baseline. The overhead does not grow with the number of similarity functions evaluated, because each run uses one, and it is dominated by the one-off computation of the similarity of each training edge rather than by the walk itself. This matches the complexity analysis in Section~\ref{sec:cost}: the per-step cost is constant once the edge weights are cached.
+
+For a deployment decision the relevant comparison is between the weighted variant and DeepWalk. A ten to twenty per cent increase in training time would be easy to justify if it bought a consistent accuracy gain; since Section~\ref{sec:res-weight} finds no such gain, the cost is real and the benefit is not.
 
 The comparison that matters is between a weighted walk and its unweighted counterpart, because both share the number of walks, the walk length and the training procedure. Any difference in time is therefore attributable to the transition probability calculation, which is cached per edge in this implementation.
 

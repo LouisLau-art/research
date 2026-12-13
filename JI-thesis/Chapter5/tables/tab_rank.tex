@@ -1,14 +1,16 @@
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrr}
 \toprule
 Method & \multicolumn{3}{c}{Cora} & \multicolumn{3}{c}{Citeseer} \\
  & Hits@10 & Hits@50 & MRR & Hits@10 & Hits@50 & MRR \\
 \midrule
-DeepWalk & 0.478{\scriptsize$\pm$0.066} & 0.637{\scriptsize$\pm$0.024} & 0.317{\scriptsize$\pm$0.056} & 0.435{\scriptsize$\pm$0.044} & 0.535{\scriptsize$\pm$0.021} & 0.294{\scriptsize$\pm$0.042} \\
-Node2Vec BFS & 0.477{\scriptsize$\pm$0.040} & 0.630{\scriptsize$\pm$0.027} & 0.311{\scriptsize$\pm$0.062} & 0.430{\scriptsize$\pm$0.033} & 0.534{\scriptsize$\pm$0.020} & 0.323{\scriptsize$\pm$0.031} \\
-Node2Vec DFS & 0.476{\scriptsize$\pm$0.045} & 0.638{\scriptsize$\pm$0.031} & 0.325{\scriptsize$\pm$0.079} & 0.436{\scriptsize$\pm$0.057} & 0.538{\scriptsize$\pm$0.025} & 0.278{\scriptsize$\pm$0.029} \\
-Ours Jaccard & 0.479{\scriptsize$\pm$0.051} & 0.634{\scriptsize$\pm$0.030} & 0.323{\scriptsize$\pm$0.084} & 0.427{\scriptsize$\pm$0.044} & 0.535{\scriptsize$\pm$0.018} & 0.296{\scriptsize$\pm$0.029} \\
-Ours RA & 0.493{\scriptsize$\pm$0.047} & 0.638{\scriptsize$\pm$0.036} & 0.343{\scriptsize$\pm$0.075} & 0.447{\scriptsize$\pm$0.045} & 0.536{\scriptsize$\pm$0.021} & 0.297{\scriptsize$\pm$0.048} \\
-Ours AA & 0.485{\scriptsize$\pm$0.058} & 0.638{\scriptsize$\pm$0.032} & 0.348{\scriptsize$\pm$0.090} & 0.428{\scriptsize$\pm$0.059} & 0.536{\scriptsize$\pm$0.021} & 0.295{\scriptsize$\pm$0.034} \\
-Ours Jaccard + Node2Vec & 0.493{\scriptsize$\pm$0.065} & 0.636{\scriptsize$\pm$0.030} & 0.317{\scriptsize$\pm$0.063} & 0.427{\scriptsize$\pm$0.047} & 0.536{\scriptsize$\pm$0.019} & 0.292{\scriptsize$\pm$0.028} \\
+DeepWalk & 0.480{\scriptsize$\pm$0.055} & 0.634{\scriptsize$\pm$0.020} & 0.288{\scriptsize$\pm$0.088} & 0.414{\scriptsize$\pm$0.037} & 0.532{\scriptsize$\pm$0.021} & 0.246{\scriptsize$\pm$0.066} \\
+Node2Vec BFS & 0.476{\scriptsize$\pm$0.039} & 0.627{\scriptsize$\pm$0.020} & 0.275{\scriptsize$\pm$0.076} & 0.404{\scriptsize$\pm$0.038} & 0.528{\scriptsize$\pm$0.019} & 0.254{\scriptsize$\pm$0.075} \\
+Node2Vec DFS & 0.473{\scriptsize$\pm$0.037} & 0.633{\scriptsize$\pm$0.026} & 0.299{\scriptsize$\pm$0.091} & 0.420{\scriptsize$\pm$0.043} & 0.534{\scriptsize$\pm$0.021} & 0.252{\scriptsize$\pm$0.060} \\
+Ours Jaccard & 0.478{\scriptsize$\pm$0.040} & 0.632{\scriptsize$\pm$0.023} & 0.291{\scriptsize$\pm$0.097} & 0.410{\scriptsize$\pm$0.036} & 0.532{\scriptsize$\pm$0.016} & 0.250{\scriptsize$\pm$0.058} \\
+Ours RA & 0.481{\scriptsize$\pm$0.047} & 0.633{\scriptsize$\pm$0.027} & 0.301{\scriptsize$\pm$0.094} & 0.417{\scriptsize$\pm$0.040} & 0.531{\scriptsize$\pm$0.020} & 0.249{\scriptsize$\pm$0.062} \\
+Ours AA & 0.471{\scriptsize$\pm$0.047} & 0.634{\scriptsize$\pm$0.025} & 0.296{\scriptsize$\pm$0.099} & 0.409{\scriptsize$\pm$0.047} & 0.531{\scriptsize$\pm$0.019} & 0.244{\scriptsize$\pm$0.059} \\
+Ours Jaccard + Node2Vec & 0.480{\scriptsize$\pm$0.052} & 0.632{\scriptsize$\pm$0.025} & 0.285{\scriptsize$\pm$0.078} & 0.409{\scriptsize$\pm$0.040} & 0.532{\scriptsize$\pm$0.018} & 0.249{\scriptsize$\pm$0.058} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}

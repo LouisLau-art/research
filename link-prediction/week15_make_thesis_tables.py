@@ -184,7 +184,7 @@ def main():
         lines.append(row + r" \\")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
-    write_table("tab_rank.tex", "\n".join(lines) + "\n")
+    write_table("tab_rank.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
 
     # ---------- paired tests (Protocol B, AUC) ----------
     pairs = [("Ours Jaccard", "DeepWalk"), ("Ours Jaccard+Node2Vec", "DeepWalk"),

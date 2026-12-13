@@ -19,6 +19,15 @@ The pipeline consists of three sequential stages:
     \item \textbf{Link Classification}: Extracting Hadamard products of embedding vectors for candidate node pairs and training a Logistic Regression classifier to execute predictions.
 \end{enumerate}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Chapter3/Figs/PDF/pipeline}
+\caption{The evaluation pipeline. Every stage after the split is identical for all compared methods except the walk generator; the isolation audit runs before any score is computed, and both candidate protocols are applied to the same splits.}
+\label{fig:pipeline}
+\end{figure}
+
+Figure~\ref{fig:pipeline} shows where the weighting sits in the pipeline.
+
 \section{Jaccard-weighted Transition Probability Formulation}
 
 Let $G = (V, E)$ be an unweighted and undirected social network graph. For any node $v_i \in V$, its set of directly connected neighbors is defined as $N(v_i)$. For any neighbor node $v_j \in N(v_i)$, the Jaccard similarity is computed based on their mutual neighborhoods:
@@ -41,6 +50,13 @@ The smoothing parameter $\beta$ is a critical factor:
 \end{itemize}
 
 By adjusting $\beta$ in a range (e.g., $[0.1, 10]$), the model can balance local clustering exploitation and global structural exploration.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.52\linewidth]{Chapter3/Figs/PDF/transition}
+\caption{A node $v$ and its neighbours. Edge width and the label give the resulting transition probability when the weight is the Jaccard similarity with $\beta = 0.2$; a neighbour with no overlap with $v$ keeps a small but non-zero probability, which is what the smoothing term provides.}
+\label{fig:transition}
+\end{figure}
 
 The weighting is applied to three similarity functions: the Jaccard coefficient, the Adamic--Adar index and the resource allocation index. A further variant multiplies the weight by the Node2Vec return parameter and in-out parameter, so that the walk is biased both by neighbourhood overlap and by the direction in which it arrived at the current node.
 
