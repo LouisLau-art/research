@@ -128,6 +128,27 @@ The three similarity functions behave almost identically. On Cora the spread bet
 
 One variant does show a consistent effect, and it is worth being precise about why. Combining the similarity weight with the Node2Vec bias (Ours Jaccard + Node2Vec) reaches 0.8051 on Cora against 0.8016 for DeepWalk, a difference of $+0.0035$ with $p = 0.009$ and nine wins out of ten splits; on Citeseer the same variant gives $+0.0032$ with $p = 0.087$ and eight wins out of ten. The gain is statistically detectable on Cora. It is also smaller than the split-to-split standard deviation of either method, which is 0.0125 for the variant and 0.0125 for DeepWalk, so a single split can reverse the ordering even though the mean difference is reliable. The honest summary is that this variant is measurably but not substantially better, and that its advantage comes from the Node2Vec direction bias rather than from the similarity weight: Node2Vec DFS alone, with no similarity weighting, already reaches 0.8058 on Cora.
 
+\subsection{Hyperparameter sensitivity}
+\label{sec:hyper}
+
+Table~\ref{tab:hyper} varies one setting at a time around the configuration used in the main experiment, on the corrected protocol. Four parameters are examined: the sharpening exponent $\gamma$, the smoothing term $\beta$, the embedding dimension and the walk length.
+
+\begin{table}[htbp]
+\centering
+\caption{AUC under Protocol B as one hyperparameter is varied, with the others at their default values. Mean and standard deviation over ten splits.}
+\label{tab:hyper}
+\footnotesize
+\input{Chapter5/tables/tab_hyper}
+\end{table}
+
+Two patterns are visible, and they point in opposite directions.
+
+The sharpening exponent behaves as the model predicts. Increasing $\gamma$ concentrates the walk on the most similar neighbour, and performance falls monotonically on both graphs: from 0.8017 to 0.7950 on Cora and from 0.6973 to 0.6903 on Citeseer as $\gamma$ goes from 0.5 to 4. The total loss is 0.0067 and 0.0070 respectively, which is about half a standard deviation, so the trend is real but small. The direction is informative: a walk that concentrates on the most similar neighbour does worse than one that samples more broadly, which means the information that matters for prediction is distributed across the neighbourhood rather than concentrated in its most structurally similar member.
+
+The smoothing term behaves in the opposite way from what the interpolation argument suggests. As $\beta$ increases, the walk approaches uniform DeepWalk, and performance on Cora rises rather than falls: 0.7998 at $\beta = 0.05$, 0.8002 at $0.2$, 0.8022 at $1.0$ and 0.8031 at $5.0$. The best value in the table is the one closest to uniform walking. On Citeseer the curve is flatter and peaks at $\beta = 1.0$, but the range across all four values is only 0.0043. This is the same conclusion as Section~\ref{sec:res-weight} reached by a different route: the more the walk resembles DeepWalk, the better it does, and the similarity weighting does not pay for the deviation it introduces.
+
+The embedding dimension and walk length barely matter. Dimension 32 slightly outperforms 64 on both graphs, and 128 is slightly worse; walk lengths of 20, 40 and 80 give results within 0.001 of each other. Both findings are within one standard deviation and are not interpreted further. They do say something about the robustness of the main comparison: none of the conclusions in this chapter depends on the specific values chosen for these two parameters.
+
 \subsection{Why a single split cannot settle the comparison}
 \label{sec:single-split}
 

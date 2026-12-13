@@ -172,6 +172,22 @@ def main():
     t, pv = ttest_rel(fb_emb["DeepWalk"], fb_heur["RA"])
     claim("FB DW vs RA p", pv, 0.30, 0.03)
 
+    # ---- 5.4.2 超参数敏感性 ----
+    def hyper(ds, axis, value):
+        d = json.load(open(f"results/clean/hyper_{ds}_{axis}.json"))["runs"][f"{axis}={value}"]
+        return np.mean(d)
+
+    claim("Cora gamma0.5", hyper("cora", "gamma", 0.5), 0.8017)
+    claim("Cora gamma4", hyper("cora", "gamma", 4.0), 0.7950)
+    claim("Citeseer gamma0.5", hyper("citeseer", "gamma", 0.5), 0.6973)
+    claim("Citeseer gamma4", hyper("citeseer", "gamma", 4.0), 0.6903)
+    claim("Cora beta0.05", hyper("cora", "beta", 0.05), 0.7998)
+    claim("Cora beta1", hyper("cora", "beta", 1.0), 0.8022)
+    claim("Cora beta5", hyper("cora", "beta", 5.0), 0.8031)
+    claim("Citeseer beta1", hyper("citeseer", "beta", 1.0), 0.6971)
+    claim("Cora dims32", hyper("cora", "dims", 32), 0.8029)
+    claim("Cora dims128", hyper("cora", "dims", 128), 0.7987)
+
     # ---- 正文文字里确实出现这些数字 ----
     for s in ("0.6986 to 0.6988", "0.6991 to 0.6993", "+0.1014 and +0.0474",
               "46.3 and 21.7", "0.8002 against 0.8016", "0.8051 on Cora",

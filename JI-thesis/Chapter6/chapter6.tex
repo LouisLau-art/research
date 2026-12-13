@@ -18,7 +18,7 @@ The second part examined the protocol used to measure such a method. Negative ca
 
 \section{Answers to the Research Questions}
 
-\textbf{Does structural weighting improve the walk?} No, not measurably. On all three graphs the weighted walks and unweighted DeepWalk fall within one another's split-to-split variation, and the paired tests do not support a consistent advantage. The three similarity functions behave similarly, which suggests that the overlap signal they encode is largely absorbed by skip-gram training on the unweighted walk, and that the remaining differences are not decisive at this scale.
+\textbf{Does structural weighting improve the walk?} No, not substantially. On both citation graphs the weighted walks and unweighted DeepWalk fall within one another's split-to-split variation, and the paired tests do not support a consistent advantage. On the friendship graph the weighted walk is ahead by 0.0011 with ten wins out of ten splits, which is statistically detectable and smaller than the split-to-split standard deviation of either method. The hyperparameter study points the same way: performance improves as the smoothing term grows and the walk approaches uniform DeepWalk, and degrades as the sharpening exponent concentrates the walk on the most similar neighbour. The overlap signal that the weighting encodes is evidently already captured by skip-gram training on an unweighted walk at this scale.
 
 \textbf{Do representation learning methods beat local heuristics?} On the sparse graphs, yes, and by a wide margin. On the dense friendship graph, no: under degree-matched candidates the resource allocation heuristic reaches 0.9779 against 0.9776 for DeepWalk, and under uniform candidates it reaches 0.9927 against 0.9881 for the best embedding method. A heuristic that uses only two-hop neighbourhood counts, with no training, is the better ranker on that graph. The premise that local heuristics are limited because they see only one or two hops therefore holds only where neighbourhoods are sparse.
 
@@ -41,7 +41,7 @@ Four limitations bound these conclusions.
 
 \textbf{Single method family.} The weighted walk was compared against DeepWalk and Node2Vec. Graph neural network approaches to link prediction, which use node features and multi-hop aggregation, are outside the scope of this comparison and may well behave differently with respect to structural bias.
 
-\textbf{Fixed hyperparameters.} Embedding dimension, walk length and the smoothing term were held fixed across graphs in order to keep the comparison fair. A per-graph search could change the ranking, and the thesis therefore reports the fixed-settings result rather than the best achievable result.
+\textbf{Fixed hyperparameters.} Embedding dimension, walk length and the smoothing term were held fixed across graphs in order to keep the comparison fair. Section~\ref{sec:hyper} reports the sensitivity around those values: the sharpening exponent costs about half a standard deviation across a factor of eight, dimension and walk length move the result by less than one standard deviation, and the smoothing term improves the score as it approaches uniform walking. These ranges are narrow enough that the main comparison would not be reversed by a per-graph search, but the search itself was not performed.
 
 \textbf{Non-temporal evaluation.} The graphs are static snapshots. Link prediction in practice is often a temporal problem, in which the task is to predict edges that appear after the observation window. Static splits do not measure that ability.
 

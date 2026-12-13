@@ -97,7 +97,7 @@ def legacy_vs_clean(states):
                          f"{d:+.4f} & {100 * d / old.mean():+.2f}" + r"\%" + r" \\")
         lines.append(r"\midrule")
     lines = lines[:-1] + [r"\bottomrule", r"\end{tabular}"]
-    write_table("tab_legacy_vs_clean.tex", "\n".join(lines) + "\n")
+    write_table("tab_legacy_vs_clean.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
 
 
 def per_split_table(states):
@@ -165,7 +165,7 @@ def main():
         lines.append(row + r" \\")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
-    write_table("tab_auc.tex", "\n".join(lines) + "\n")
+    write_table("tab_auc.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
 
     # ---------- AP ----------
     lines = [r"\begin{tabular}{l" + "r" * len(states) + "}", r"\toprule",
@@ -188,7 +188,7 @@ def main():
         lines.append(row + r" \\")
     lines.append(r"\bottomrule")
     lines.append(r"\end{tabular}")
-    write_table("tab_ap.tex", "\n".join(lines) + "\n")
+    write_table("tab_ap.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
 
     # ---------- ranking (Protocol B) ----------
     lines = [r"\begin{tabular}{l" + "rrr" * len(states) + "}", r"\toprule",
@@ -230,7 +230,7 @@ def main():
             lines.append(f"{a.replace('Jaccard+Node2Vec','Jaccard + Node2Vec')} vs {b} & {label} & "
                          f"{d.mean():+.4f} & {t:.2f} & {p:.3f} ({wins}/{n}) \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    write_table("tab_paired.tex", "\n".join(lines) + "\n")
+    write_table("tab_paired.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
 
     # ---------- runtime ----------
     lines = [r"\begin{tabular}{l" + "r" * len(states) + "}", r"\toprule",
@@ -244,7 +244,7 @@ def main():
                 row += f" & {secs.mean():.0f}"
         lines.append(row + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    write_table("tab_runtime.tex", "\n".join(lines) + "\n")
+    write_table("tab_runtime.tex", "\\resizebox{\\textwidth}{!}{%\n" + "\n".join(lines) + "%\n}\n")
 
     legacy_vs_clean(states)
     per_split_table(states)

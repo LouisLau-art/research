@@ -12,8 +12,8 @@ The package contains four parts.
 \begin{enumerate}
     \item \texttt{src/protocol\_clean.py} --- the corrected sampler and the isolation audit. It has no dependency on the proposed method and can be used to re-evaluate any link prediction method.
     \item \texttt{src/advanced\_walk.py} --- the similarity-weighted walk generator, with the similarity cache and the optional Node2Vec bias.
-    \item \texttt{week14\_clean\_protocol.py} --- the experiment driver. One invocation produces one dataset's results over ten splits and writes them to \texttt{results/clean/<dataset>\_clean.json}.
-    \item \texttt{week15\_make\_thesis\_tables.py} and \texttt{week16\_make\_thesis\_figures.py} --- generators for the tables and figures of Chapter~\ref{ch:results}. They read the result files and do not contain hard-coded numbers, so a table cannot drift from the data it reports.
+    \item \texttt{week14\_clean\_protocol.py} --- the experiment driver. One invocation produces one dataset's results over ten splits and writes them to a per-dataset JSON file under \texttt{results/clean/}.
+    \item \texttt{week15\_make\_thesis\_tables.py} and\\ \texttt{week16\_make\_thesis\_figures.py} --- generators for the tables and figures of Chapter~\ref{ch:results}. They read the result files and do not contain hard-coded numbers, so a table cannot drift from the data it reports.
 \end{enumerate}
 
 \section{Environment}
